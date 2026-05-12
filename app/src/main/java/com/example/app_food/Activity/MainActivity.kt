@@ -1,46 +1,132 @@
 package com.example.app_food.Activity
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.ImageView
-import android.widget.TextView
+import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.app_food.R
-import com.google.firebase.auth.FirebaseAuth
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.app_food.Adapter.BestFoodAdapter
+import com.example.app_food.Adapter.CategoryAdapter
+import com.example.app_food.Model.CategoryModel
+import com.example.app_food.Model.FoodModel
+import com.example.app_food.databinding.ActivityMainBinding
+import com.google.firebase.database.*
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var auth: FirebaseAuth
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var database: DatabaseReference
+
+    private lateinit var categoryAdapter: CategoryAdapter
+    private lateinit var bestFoodAdapter: BestFoodAdapter
+
+    private val categoryList = ArrayList<CategoryModel>()
+    private val bestFoodList = ArrayList<FoodModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
-        auth = FirebaseAuth.getInstance()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        // Khai báo các view theo ID trong layout hiện tại
-        val userNameTxt = findViewById<TextView>(R.id.textView6)     // Tên người dùng
-        val logoutBtn = findViewById<ImageView>(R.id.imageView5)    // Nút logout
+        database = FirebaseDatabase.getInstance().reference
 
-        val user = auth.currentUser
+        setupRecyclerView()
+        loadCategoryFromFirebase()
+        loadBestFoodFromFirebase()
+    }
 
-        if (user != null) {
-            userNameTxt.text = user.email ?: "Người dùng"
-        } else {
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-            return
-        }
+    private fun setupRecyclerView() {
+        categoryAdapter = CategoryAdapter(this, categoryList)
+        bestFoodAdapter = BestFoodAdapter(this, bestFoodList)
 
-        // Xử lý nút logout
-        logoutBtn.setOnClickListener {
-            auth.signOut()
+        binding.categoryView.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.categoryView.setHasFixedSize(true)
+        binding.categoryView.itemAnimator = null
+        binding.BestFoodView.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.categoryView.setHasFixedSize(true)
+        binding.categoryView.itemAnimator = null
+        binding.categoryView.adapter = categoryAdapter
+        binding.BestFoodView.adapter = bestFoodAdapter
+    }
 
-            Toast.makeText(this, "Đăng xuất thành công", Toast.LENGTH_SHORT).show()
+    private fun loadCategoryFromFirebase() {
+        database.child("Category")
+            .addValueEventListener(object : ValueEventListener {
 
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-        }
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    categoryList.clear()
+
+                    for (child in snapshot.children) {
+                        val item = child.getValue(CategoryModel::class.java)
+                        if (item != null) {
+                            categoryList.add(item)
+                        }
+                    }
+
+                    categoryAdapter.notifyDataSetChanged()
+
+                    Log.d("FIREBASE_CATEGORY", "Tải được: ${categoryList.size}")
+
+                    if (categoryList.isEmpty()) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Firebase chưa có dữ liệu Category",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e("FIREBASE_CATEGORY", error.message)
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Lỗi tải Category: ${error.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            })
+    }
+
+    private fun loadBestFoodFromFirebase() {
+        database.child("Foods")
+            .addValueEventListener(object : ValueEventListener {
+
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    bestFoodList.clear()
+
+                    for (child in snapshot.children) {
+                        val item = child.getValue(FoodModel::class.java)
+
+                        if (item != null && item.BestFood) {
+                            bestFoodList.add(item)
+                        }
+                    }
+
+                    bestFoodAdapter.notifyDataSetChanged()
+
+                    Log.d("FIREBASE_BEST_FOOD", "Tải được: ${bestFoodList.size}")
+
+                    if (bestFoodList.isEmpty()) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Firebase chưa có món BestFood = true",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e("FIREBASE_BEST_FOOD", error.message)
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Lỗi tải Foods: ${error.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            })
     }
 }
