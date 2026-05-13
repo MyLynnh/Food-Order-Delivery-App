@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -59,11 +60,11 @@
                     android:layout_height="50dp"
                     android:background="@drawable/black_box_background"
                     android:padding="12dp"
-                    app:tint="#FF6B00"
-                    app:srcCompat="@drawable/logout" />
+                    app:srcCompat="@drawable/logout"
+                    app:tint="#FF6B00" />
             </LinearLayout>
 
-            <!-- SEARCH BAR -->
+            <!-- SEARCH -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
@@ -79,11 +80,11 @@
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/black_box_background"
                     android:padding="12dp"
-                    app:tint="#FF6B00"
-                    app:srcCompat="@drawable/settings" />
+                    app:srcCompat="@drawable/settings"
+                    app:tint="#FF6B00" />
 
                 <LinearLayout
-                    android:layout_width="143dp"
+                    android:layout_width="0dp"
                     android:layout_height="50dp"
                     android:layout_weight="1"
                     android:background="@drawable/black_box_background"
@@ -107,22 +108,41 @@
                         android:layout_width="35dp"
                         android:layout_height="35dp"
                         android:padding="6dp"
-                        app:tint="#FF6B00"
-                        app:srcCompat="@drawable/search_icon" />
+                        app:srcCompat="@drawable/search_icon"
+                        app:tint="#FF6B00" />
                 </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/cartBtn"
+                <!-- CART + COUNT -->
+                <FrameLayout
                     android:layout_width="50dp"
                     android:layout_height="50dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/black_box_background"
-                    android:padding="12dp"
-                    app:tint="#FFFFFF"
-                    app:srcCompat="@drawable/basket" />
+                    android:layout_marginStart="8dp">
+
+                    <ImageView
+                        android:id="@+id/cartBtn"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:background="@drawable/black_box_background"
+                        android:padding="12dp"
+                        app:srcCompat="@drawable/basket"
+                        app:tint="#FFFFFF" />
+
+                    <TextView
+                        android:id="@+id/cartCountTxt"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:background="#FF6B00"
+                        android:gravity="center"
+                        android:text="0"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
-            <!-- LOCATION + TIME -->
+            <!-- SPINNER -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="45dp"
@@ -139,45 +159,42 @@
                     android:background="@drawable/black_box_background"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="4dp">
+                    android:paddingStart="8dp">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        app:tint="#FFFFFF"
-                        app:srcCompat="@drawable/location" />
+                        app:srcCompat="@drawable/location"
+                        app:tint="#FFFFFF" />
 
                     <Spinner
                         android:id="@+id/locationSp"
-                        android:layout_width="54dp"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
                         android:layout_weight="1" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/black_box_background"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="4dp">
+                    android:paddingStart="8dp">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        app:tint="#FFFFFF"
-                        app:srcCompat="@drawable/dollar" />
+                        app:srcCompat="@drawable/dollar"
+                        app:tint="#FFFFFF" />
 
                     <Spinner
                         android:id="@+id/priceSp"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
                         android:layout_weight="1" />
                 </LinearLayout>
 
@@ -189,21 +206,18 @@
                     android:background="@drawable/black_box_background"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="4dp">
+                    android:paddingStart="8dp">
 
                     <ImageView
-                        android:id="@+id/imageView6"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        app:tint="#FFFFFF"
-                        app:srcCompat="@drawable/time" />
+                        app:srcCompat="@drawable/time"
+                        app:tint="#FFFFFF" />
 
                     <Spinner
                         android:id="@+id/timeSp"
-                        android:layout_width="19dp"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
                         android:layout_weight="1" />
                 </LinearLayout>
             </LinearLayout>
@@ -253,8 +267,8 @@
                             android:layout_marginTop="12dp"
                             android:backgroundTint="#FFFFFF"
                             android:text="Mua ngay"
-                            android:textColor="#FF6B00"
-                            android:textAllCaps="false" />
+                            android:textAllCaps="false"
+                            android:textColor="#FF6B00" />
                     </LinearLayout>
 
                     <ImageView
@@ -265,7 +279,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- CATEGORY TITLE -->
+            <!-- CATEGORY -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -297,12 +311,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="150dp"
                 android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp" />
 
-            <!-- BEST FOOD TITLE -->
+            <!-- BEST FOOD -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -331,16 +345,27 @@
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
-
                 android:id="@+id/BestFoodView"
                 android:layout_width="match_parent"
-                android:layout_height="280dp"
+                android:layout_height="350dp"
                 android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp" />
+
         </LinearLayout>
     </ScrollView>
+
+    <!-- LOADING -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

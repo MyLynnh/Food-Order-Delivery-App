@@ -32,7 +32,7 @@
     <ImageView
         android:id="@+id/imageView14"
         android:layout_width="515dp"
-        android:layout_height="513dp"
+        android:layout_height="430dp"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="20dp"
         android:contentDescription="@null"

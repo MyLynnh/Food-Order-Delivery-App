@@ -10,7 +10,8 @@ import com.example.app_food.databinding.ViewholderCategoryBinding
 
 class CategoryAdapter(
     private val context: Context,
-    private val items: ArrayList<CategoryModel>
+    private val items: ArrayList<CategoryModel>,
+    private val onItemClick: (CategoryModel) -> Unit
 ) : RecyclerView.Adapter<CategoryAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ViewholderCategoryBinding) :
@@ -42,6 +43,10 @@ class CategoryAdapter(
             holder.binding.pic.setImageResource(imageId)
         } else {
             holder.binding.pic.setImageResource(R.drawable.logo)
+        }
+
+        holder.itemView.setOnClickListener {
+            onItemClick(item)
         }
     }
 }

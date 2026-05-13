@@ -1,110 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="110dp"
-    android:layout_marginStart="4dp"
+    android:layout_height="120dp"
+    android:layout_marginStart="8dp"
     android:layout_marginTop="8dp"
-    android:layout_marginEnd="4dp"
+    android:layout_marginEnd="8dp"
     android:layout_marginBottom="8dp"
-    app:cardCornerRadius="15dp"
-    app:cardElevation="3dp">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:padding="10dp">
 
+        <!-- IMAGE -->
         <ImageView
             android:id="@+id/pic"
-            android:layout_width="123dp"
-            android:layout_height="96dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- TITLE -->
         <TextView
             android:id="@+id/titleTxt"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="title"
-            android:textStyle="bold"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:text="Pizza Hawaii"
             android:textColor="@color/black"
             android:textSize="16sp"
-            app:layout_constraintStart_toEndOf="@+id/pic"
-            app:layout_constraintTop_toTopOf="@+id/pic" />
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/feeEachItem"
+            app:layout_constraintStart_toEndOf="@id/pic"
+            app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- TOTAL PRICE -->
         <TextView
             android:id="@+id/totalEachItem"
             android:layout_width="wrap_content"
-            android:layout_height="19dp"
-            android:layout_marginTop="8dp"
-            android:text="$0"
-            android:textSize="16sp"
-            android:textColor="@color/black"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="6dp"
+            android:text="238.000đ"
+            android:textColor="#555555"
+            android:textSize="14sp"
+            app:layout_constraintStart_toEndOf="@id/pic"
+            app:layout_constraintTop_toBottomOf="@id/titleTxt" />
 
-            app:layout_constraintStart_toStartOf="@+id/titleTxt"
-            app:layout_constraintTop_toBottomOf="@+id/titleTxt" />
-
+        <!-- ITEM PRICE -->
         <TextView
             android:id="@+id/feeEachItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="$0"
-            android:textSize="18sp"
+            android:layout_marginEnd="10dp"
+            android:text="119.000đ"
+            android:textColor="#FF4B5C"
+            android:textSize="17sp"
             android:textStyle="bold"
-            android:textColor="@color/red"
-            app:layout_constraintBottom_toBottomOf="@+id/pic"
+            app:layout_constraintBottom_toBottomOf="@id/pic"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="110dp"
+        <!-- QUANTITY LAYOUT -->
+        <LinearLayout
+            android:id="@+id/cartControlLayout"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintBottom_toBottomOf="@+id/pic"
-            app:layout_constraintStart_toStartOf="@+id/totalEachItem">
+            android:layout_marginStart="12dp"
+            android:layout_marginBottom="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="@id/pic"
+            app:layout_constraintStart_toEndOf="@id/pic">
 
-            <TextView
-                android:id="@+id/numberitemTxt"
-                android:layout_width="24dp"
-                android:gravity="center"
-                android:layout_height="wrap_content"
-                android:text="0"
-                android:textColor="@color/black"
-                android:textStyle="bold"
-                android:textSize="16sp"
-
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/plusCartBtn"
-                app:layout_constraintStart_toEndOf="@+id/minusCartBtn"
-                app:layout_constraintTop_toTopOf="parent" />
-
+            <!-- MINUS -->
             <TextView
                 android:id="@+id/minusCartBtn"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:background="@drawable/edittext_background"
                 android:gravity="center"
                 android:text="-"
-                android:textColor="@color/red"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:textColor="#FF4B5C"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
+            <!-- NUMBER -->
+            <TextView
+                android:id="@+id/numberitemTxt"
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- PLUS -->
             <TextView
                 android:id="@+id/plusCartBtn"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:background="@drawable/edittext_background"
                 android:gravity="center"
                 android:text="+"
-                android:textColor="@color/red"
-                android:textStyle="bold"
-                tools:layout_editor_absoluteX="82dp"
-                tools:layout_editor_absoluteY="0dp" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                android:textColor="#FF4B5C"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
+
 </androidx.cardview.widget.CardView>

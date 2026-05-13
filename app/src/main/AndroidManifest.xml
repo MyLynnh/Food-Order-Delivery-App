@@ -50,6 +50,18 @@
             android:name=".Activity.ForgotPasswordActivity"
             android:exported="false"
             android:theme="@style/Theme.App_food" />
+        <activity
+            android:name=".Activity.DetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.App_food" />
+        <activity
+            android:name=".Activity.ListFoodActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.CartActivity"
+            android:exported="false" />
+        <activity android:name=".Activity.AllFoodActivity"/>
+
 
     </application>
 
