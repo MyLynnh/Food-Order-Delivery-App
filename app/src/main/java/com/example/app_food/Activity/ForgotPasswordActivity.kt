@@ -25,16 +25,17 @@ class ForgotPasswordActivity : AppCompatActivity() {
         val backLogin = findViewById<TextView>(R.id.txtBackLogin)
 
         btnSend.setOnClickListener {
-
             val email = emailEdt.text.toString().trim()
 
             if (email.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập email", Toast.LENGTH_SHORT).show()
+                emailEdt.error = "Vui lòng nhập email"
+                emailEdt.requestFocus()
                 return@setOnClickListener
             }
 
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Email không hợp lệ", Toast.LENGTH_SHORT).show()
+                emailEdt.error = "Email không hợp lệ"
+                emailEdt.requestFocus()
                 return@setOnClickListener
             }
 
@@ -43,20 +44,20 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
             auth.sendPasswordResetEmail(email)
                 .addOnSuccessListener {
-
                     btnSend.isEnabled = true
-                    btnSend.text = "Gửi email khôi phục"
+                    btnSend.text = "GỬI LIÊN KẾT KHÔI PHỤC"
 
                     Toast.makeText(
                         this,
-                        "Đã gửi email đặt lại mật khẩu",
+                        "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.",
                         Toast.LENGTH_LONG
                     ).show()
+
+                    finish()
                 }
                 .addOnFailureListener { e ->
-
                     btnSend.isEnabled = true
-                    btnSend.text = "Gửi email khôi phục"
+                    btnSend.text = "GỬI LIÊN KẾT KHÔI PHỤC"
 
                     Toast.makeText(
                         this,

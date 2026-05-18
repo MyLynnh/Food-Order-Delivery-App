@@ -25,12 +25,12 @@ class CartActivity : AppCompatActivity() {
         binding = ActivityCartBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        initCart()
-        calculateCart()
-
         binding.backBtn.setOnClickListener {
             finish()
         }
+
+        initCart()
+        calculateCart()
 
         binding.button2.setOnClickListener {
             Toast.makeText(this, "Đã áp dụng mã giảm giá", Toast.LENGTH_SHORT).show()
@@ -40,30 +40,19 @@ class CartActivity : AppCompatActivity() {
             if (ManagmentCart.getListCart().isEmpty()) {
                 Toast.makeText(this, "Giỏ hàng đang trống", Toast.LENGTH_SHORT).show()
             } else {
-                ManagmentCart.clearCart()
-                adapter.notifyDataSetChanged()
-                calculateCart()
-
-                Toast.makeText(this, "Đặt hàng thành công", Toast.LENGTH_LONG).show()
-
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(intent)
-                finish()
+                startActivity(Intent(this, CheckoutActivity::class.java))
             }
         }
     }
 
-    private fun formatVND(price: Double): String {
-        val formatter = NumberFormat.getNumberInstance(Locale("vi", "VN"))
-        return formatter.format(price) + "đ"
+    override fun onResume() {
+        super.onResume()
+        adapter.notifyDataSetChanged()
+        calculateCart()
     }
 
     private fun initCart() {
-        adapter = CartAdapter(
-            this,
-            ManagmentCart.getListCart()
-        ) {
+        adapter = CartAdapter(this, ManagmentCart.getListCart()) {
             calculateCart()
         }
 
@@ -80,5 +69,12 @@ class CartActivity : AppCompatActivity() {
         binding.textView12.text = if (subtotal > 0) formatVND(delivery) else formatVND(0.0)
         binding.textView13.text = formatVND(tax)
         binding.textView15.text = formatVND(total)
+
+        binding.button3.text = "Đặt hàng ngay"
+    }
+
+    private fun formatVND(price: Double): String {
+        val formatter = NumberFormat.getNumberInstance(Locale("vi", "VN"))
+        return formatter.format(price) + "đ"
     }
 }

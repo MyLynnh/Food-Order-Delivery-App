@@ -44,35 +44,17 @@ android {
         targetCompatibility =
             JavaVersion.VERSION_17
     }
-}
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(
-            org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        )
+    kotlinOptions {
+        jvmTarget = "17"
     }
 }
 
 dependencies {
 
-    implementation(
-        platform(
-            "com.google.firebase:firebase-bom:33.13.0"
-        )
-    )
-
-    implementation(
-        "com.google.firebase:firebase-auth"
-    )
-
-    implementation(
-        "com.google.firebase:firebase-database"
-    )
-
-    implementation(
-        "com.google.firebase:firebase-analytics"
-    )
+    // =========================
+    // ANDROID CORE
+    // =========================
 
     implementation(
         "androidx.core:core-ktx:1.15.0"
@@ -98,6 +80,36 @@ dependencies {
         "androidx.cardview:cardview:1.0.0"
     )
 
+    // =========================
+    // FIREBASE
+    // =========================
+
+    implementation(
+        platform(
+            "com.google.firebase:firebase-bom:33.13.0"
+        )
+    )
+
+    implementation(
+        "com.google.firebase:firebase-auth-ktx"
+    )
+
+    implementation(
+        "com.google.firebase:firebase-database-ktx"
+    )
+
+    implementation(
+        "com.google.firebase:firebase-storage-ktx"
+    )
+
+    implementation(
+        "com.google.firebase:firebase-analytics-ktx"
+    )
+
+    // =========================
+    // GLIDE
+    // =========================
+
     implementation(
         "com.github.bumptech.glide:glide:4.16.0"
     )
@@ -105,6 +117,10 @@ dependencies {
     kapt(
         "com.github.bumptech.glide:compiler:4.16.0"
     )
+
+    // =========================
+    // TEST
+    // =========================
 
     testImplementation(
         "junit:junit:4.13.2"

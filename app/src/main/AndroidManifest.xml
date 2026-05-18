@@ -36,20 +36,15 @@
         <!-- LoginActivity -->
         <activity
             android:name=".Activity.LoginActivity"
-            android:exported="false"
-            android:theme="@style/Theme.App_food" />
+            android:windowSoftInputMode="adjustPan"/>
 
-        <!-- SignupActivity -->
         <activity
             android:name=".Activity.SignupActivity"
-            android:exported="false"
-            android:theme="@style/Theme.App_food" />
+            android:windowSoftInputMode="adjustPan"/>
 
-        <!-- ForgotPasswordActivity -->
         <activity
             android:name=".Activity.ForgotPasswordActivity"
-            android:exported="false"
-            android:theme="@style/Theme.App_food" />
+            android:windowSoftInputMode="adjustPan"/>
         <activity
             android:name=".Activity.DetailActivity"
             android:exported="false"
@@ -61,7 +56,17 @@
             android:name=".Activity.CartActivity"
             android:exported="false" />
         <activity android:name=".Activity.AllFoodActivity"/>
-
+        <activity
+            android:name=".Activity.CheckoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.OrderHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.SearchFoodActivity"
+            android:exported="false" />
+        <activity android:name=".Activity.AddressActivity"/>
+        <activity android:name=".Activity.AddAddressActivity"/>
 
     </application>
 

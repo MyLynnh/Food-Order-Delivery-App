@@ -2,9 +2,11 @@ package com.example.app_food.Activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import android.text.InputType
 import android.util.Patterns
+import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +17,7 @@ import com.google.firebase.auth.FirebaseAuth
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,35 +25,52 @@ class LoginActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
 
-        // ĐÚNG ID THEO XML
         val emailEdt = findViewById<EditText>(R.id.emailEdt)
         val passEdt = findViewById<EditText>(R.id.passEdt)
         val loginBtn = findViewById<AppCompatButton>(R.id.loginBtn)
-        val txtForgotPassword =
-            findViewById<TextView>(R.id.txtForgotPassword)
+        val txtForgotPassword = findViewById<TextView>(R.id.txtForgotPassword)
+        val txtSignup = findViewById<TextView>(R.id.txtSignup)
+        val eyeBtn = findViewById<ImageView>(R.id.eyeBtn)
+        val rememberCheck = findViewById<CheckBox>(R.id.rememberCheck)
+
+        val shared = getSharedPreferences("LOGIN_DATA", MODE_PRIVATE)
+
+        emailEdt.setText(shared.getString("email", ""))
+        passEdt.setText(shared.getString("password", ""))
+        rememberCheck.isChecked = shared.getBoolean("remember", false)
+
+        eyeBtn.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+
+            if (isPasswordVisible) {
+                passEdt.inputType =
+                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            } else {
+                passEdt.inputType =
+                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+
+            passEdt.setSelection(passEdt.text.length)
+        }
 
         loginBtn.setOnClickListener {
-
             val email = emailEdt.text.toString().trim()
             val password = passEdt.text.toString().trim()
 
-            // Kiểm tra email
             if (email.isEmpty()) {
-                emailEdt.error = "Nhập email"
+                emailEdt.error = "Vui lòng nhập email"
                 emailEdt.requestFocus()
                 return@setOnClickListener
             }
 
-            // Kiểm tra định dạng email
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailEdt.error = "Email không hợp lệ"
                 emailEdt.requestFocus()
                 return@setOnClickListener
             }
 
-            // Kiểm tra password
             if (password.isEmpty()) {
-                passEdt.error = "Nhập mật khẩu"
+                passEdt.error = "Vui lòng nhập mật khẩu"
                 passEdt.requestFocus()
                 return@setOnClickListener
             }
@@ -62,11 +82,19 @@ class LoginActivity : AppCompatActivity() {
                 .addOnCompleteListener { task ->
 
                     loginBtn.isEnabled = true
-                    loginBtn.text = "Login"
+                    loginBtn.text = "ĐĂNG NHẬP"
 
                     if (task.isSuccessful) {
 
-                        Log.d("LOGIN", "Đăng nhập thành công")
+                        if (rememberCheck.isChecked) {
+                            shared.edit()
+                                .putString("email", email)
+                                .putString("password", password)
+                                .putBoolean("remember", true)
+                                .apply()
+                        } else {
+                            shared.edit().clear().apply()
+                        }
 
                         Toast.makeText(
                             this,
@@ -74,21 +102,12 @@ class LoginActivity : AppCompatActivity() {
                             Toast.LENGTH_SHORT
                         ).show()
 
-                        // NHẢY SANG MAIN ACTIVITY
-                        val intent =
-                            Intent(this, MainActivity::class.java)
-
+                        val intent = Intent(this, MainActivity::class.java)
+                        intent.flags =
+                            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         startActivity(intent)
 
-                        finish()
-
                     } else {
-
-                        Log.e(
-                            "LOGIN",
-                            "Lỗi: ${task.exception?.message}"
-                        )
-
                         Toast.makeText(
                             this,
                             "Sai email hoặc mật khẩu",
@@ -99,13 +118,11 @@ class LoginActivity : AppCompatActivity() {
         }
 
         txtForgotPassword.setOnClickListener {
+            startActivity(Intent(this, ForgotPasswordActivity::class.java))
+        }
 
-            startActivity(
-                Intent(
-                    this,
-                    ForgotPasswordActivity::class.java
-                )
-            )
+        txtSignup.setOnClickListener {
+            startActivity(Intent(this, SignupActivity::class.java))
         }
     }
 }
