@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import com.example.app_food.R
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 
 class LoginActivity : AppCompatActivity() {
 
@@ -44,10 +45,12 @@ class LoginActivity : AppCompatActivity() {
 
             if (isPasswordVisible) {
                 passEdt.inputType =
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             } else {
                 passEdt.inputType =
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_PASSWORD
             }
 
             passEdt.setSelection(passEdt.text.length)
@@ -81,9 +84,6 @@ class LoginActivity : AppCompatActivity() {
             auth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener { task ->
 
-                    loginBtn.isEnabled = true
-                    loginBtn.text = "ĐĂNG NHẬP"
-
                     if (task.isSuccessful) {
 
                         if (rememberCheck.isChecked) {
@@ -96,18 +96,12 @@ class LoginActivity : AppCompatActivity() {
                             shared.edit().clear().apply()
                         }
 
-                        Toast.makeText(
-                            this,
-                            "Đăng nhập thành công",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                        val intent = Intent(this, MainActivity::class.java)
-                        intent.flags =
-                            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        startActivity(intent)
+                        checkAdminAndOpenScreen(loginBtn)
 
                     } else {
+                        loginBtn.isEnabled = true
+                        loginBtn.text = "ĐĂNG NHẬP"
+
                         Toast.makeText(
                             this,
                             "Sai email hoặc mật khẩu",
@@ -124,5 +118,68 @@ class LoginActivity : AppCompatActivity() {
         txtSignup.setOnClickListener {
             startActivity(Intent(this, SignupActivity::class.java))
         }
+    }
+
+    private fun checkAdminAndOpenScreen(loginBtn: AppCompatButton) {
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+            loginBtn.isEnabled = true
+            loginBtn.text = "ĐĂNG NHẬP"
+
+            Toast.makeText(
+                this,
+                "Không lấy được tài khoản",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        FirebaseDatabase.getInstance().reference
+            .child("Admins")
+            .child(uid)
+            .get()
+            .addOnSuccessListener { snapshot ->
+
+                loginBtn.isEnabled = true
+                loginBtn.text = "ĐĂNG NHẬP"
+
+                Toast.makeText(
+                    this,
+                    "Đăng nhập thành công",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                val intent =
+                    if (snapshot.exists() && snapshot.value == true) {
+                        Intent(this, AdminMainActivity::class.java)
+                    } else {
+                        Intent(this, MainActivity::class.java)
+                    }
+
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+                startActivity(intent)
+                finish()
+            }
+            .addOnFailureListener {
+                loginBtn.isEnabled = true
+                loginBtn.text = "ĐĂNG NHẬP"
+
+                Toast.makeText(
+                    this,
+                    "Không kiểm tra được quyền admin",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                val intent = Intent(this, MainActivity::class.java)
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                finish()
+            }
     }
 }

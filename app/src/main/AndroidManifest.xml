@@ -67,6 +67,13 @@
             android:exported="false" />
         <activity android:name=".Activity.AddressActivity"/>
         <activity android:name=".Activity.AddAddressActivity"/>
+        <activity android:name=".Activity.AdminMainActivity"/>
+        <activity android:name=".Activity.AddFoodActivity"/>
+        <activity android:name=".Activity.EditFoodActivity"/>
+        <activity android:name=".Activity.AdminCategoryActivity" />
+        <activity android:name=".Activity.AdminProductActivity" />
+        <activity android:name=".Activity.AdminOrderActivity" />
+        <activity android:name=".Activity.AdminAccountActivity" />
 
     </application>
 

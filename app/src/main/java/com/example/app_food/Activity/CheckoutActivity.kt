@@ -74,6 +74,7 @@ class CheckoutActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadUserInfo()
+        showOrderDetail()
     }
 
     private fun loadUserInfo() {
@@ -81,30 +82,56 @@ class CheckoutActivity : AppCompatActivity() {
 
         if (user == null) {
             Toast.makeText(this, "Bạn chưa đăng nhập", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, LoginActivity::class.java))
+
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags =
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
             finish()
             return
         }
 
-        database.child("Users").child(user.uid)
+        database.child("Users")
+            .child(user.uid)
             .get()
             .addOnSuccessListener { snapshot ->
-                customerName = snapshot.child("username").value?.toString() ?: ""
-                customerPhone = snapshot.child("phone").value?.toString() ?: ""
-                customerAddress = snapshot.child("address").value?.toString() ?: ""
+
+                customerName =
+                    snapshot.child("username").value?.toString() ?: ""
+
+                customerPhone =
+                    snapshot.child("phone").value?.toString() ?: ""
+
+                customerAddress =
+                    snapshot.child("address").value?.toString() ?: ""
 
                 if (customerName.isEmpty()) {
                     customerName = user.email ?: "Người dùng"
                 }
 
                 binding.customerNameTxt.text = customerName
+
                 binding.customerPhoneTxt.text =
-                    if (customerPhone.isNotEmpty()) customerPhone else "Chưa có số điện thoại"
+                    if (customerPhone.isNotEmpty()) {
+                        customerPhone
+                    } else {
+                        "Chưa có số điện thoại"
+                    }
+
                 binding.customerAddressTxt.text =
-                    if (customerAddress.isNotEmpty()) customerAddress else "Chưa có địa chỉ giao hàng"
+                    if (customerAddress.isNotEmpty()) {
+                        customerAddress
+                    } else {
+                        "Chưa có địa chỉ giao hàng"
+                    }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Không tải được thông tin giao hàng", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "Không tải được thông tin giao hàng",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
     }
 
@@ -167,6 +194,12 @@ class CheckoutActivity : AppCompatActivity() {
             return
         }
 
+        if (ManagmentCart.getListCart().isEmpty()) {
+            Toast.makeText(this, "Giỏ hàng đang trống", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
         val paymentMethod =
             if (binding.codRadio.isChecked) {
                 "Thanh toán khi nhận hàng"
@@ -178,39 +211,50 @@ class CheckoutActivity : AppCompatActivity() {
             database.child("Orders").push().key
                 ?: System.currentTimeMillis().toString()
 
+        val uid = auth.currentUser?.uid ?: ""
+
         val order = OrderModel(
             OrderId = orderId,
+            UserId = uid,
             CustomerName = customerName,
             Phone = customerPhone,
             Address = customerAddress,
             PaymentMethod = paymentMethod,
             Total = total,
+            Status = "Chờ duyệt",
             CreatedAt = System.currentTimeMillis(),
-            Items = ManagmentCart.getListCart()
+            Items = ArrayList(ManagmentCart.getListCart())
         )
 
         binding.confirmBtn.isEnabled = false
         binding.confirmBtn.text = "Đang xử lý..."
 
-        database.child("Orders").child(orderId)
+        database.child("Orders")
+            .child(orderId)
             .setValue(order)
             .addOnSuccessListener {
                 ManagmentCart.clearCart()
 
-                Toast.makeText(this, "Đặt hàng thành công", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    "Đặt hàng thành công",
+                    Toast.LENGTH_LONG
+                ).show()
 
                 val intent = Intent(this, OrderHistoryActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+
                 startActivity(intent)
                 finish()
             }
-            .addOnFailureListener {
+            .addOnFailureListener { error ->
                 binding.confirmBtn.isEnabled = true
                 binding.confirmBtn.text = "Thanh toán"
 
                 Toast.makeText(
                     this,
-                    "Lỗi đặt hàng: ${it.message}",
+                    "Lỗi đặt hàng: ${error.message}",
                     Toast.LENGTH_LONG
                 ).show()
             }

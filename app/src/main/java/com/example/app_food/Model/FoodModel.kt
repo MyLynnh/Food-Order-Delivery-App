@@ -3,7 +3,6 @@ package com.example.app_food.Model
 import java.io.Serializable
 
 data class FoodModel(
-
     var BestFood: Boolean = false,
     var CategoryId: Int = 0,
     var Description: String = "",
