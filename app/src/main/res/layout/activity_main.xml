@@ -12,7 +12,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#121212">
+        android:background="#FFFFFF">
 
         <ScrollView
             android:id="@+id/mainScroll"
@@ -47,7 +47,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Xin chào 👋"
-                            android:textColor="#BDBDBD"
+                            android:textColor="#666666"
+                            app:tint="#000000"
                             android:textSize="16sp" />
 
                         <TextView
@@ -55,7 +56,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Người dùng"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#000000"
                             android:textSize="24sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -64,7 +65,7 @@
                         android:id="@+id/logoutBtn"
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:padding="12dp"
                         app:srcCompat="@drawable/logout"
                         app:tint="#FF6B00" />
@@ -81,9 +82,9 @@
                     <ImageView
                         android:id="@+id/filterBtn"
                         android:layout_width="50dp"
-                        android:layout_height="50dp"
+                        android:layout_height="37dp"
                         android:layout_marginEnd="8dp"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:padding="12dp"
                         app:srcCompat="@drawable/settings"
                         app:tint="#FF6B00" />
@@ -92,7 +93,7 @@
                         android:layout_width="0dp"
                         android:layout_height="50dp"
                         android:layout_weight="1"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
@@ -106,7 +107,7 @@
                             android:background="@android:color/transparent"
                             android:hint="Tìm kiếm món ăn..."
                             android:singleLine="true"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#000000"
                             android:textColorHint="#9E9E9E"
                             android:textSize="16sp" />
 
@@ -128,10 +129,10 @@
                             android:id="@+id/cartBtn"
                             android:layout_width="50dp"
                             android:layout_height="50dp"
-                            android:background="@drawable/black_box_background"
+                            android:background="@drawable/white_box_background"
                             android:padding="12dp"
                             app:srcCompat="@drawable/basket"
-                            app:tint="#FFFFFF" />
+                            app:tint="#000000" />
 
                         <TextView
                             android:id="@+id/cartCountTxt"
@@ -141,7 +142,7 @@
                             android:background="#FF6B00"
                             android:gravity="center"
                             android:text="0"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#000000"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:visibility="gone" />
@@ -161,7 +162,7 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="8dp">
@@ -170,7 +171,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             app:srcCompat="@drawable/location"
-                            app:tint="#FFFFFF" />
+                            app:tint="#000000" />
 
                         <Spinner
                             android:id="@+id/locationSp"
@@ -185,7 +186,7 @@
                         android:layout_marginStart="4dp"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="8dp">
@@ -194,7 +195,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             app:srcCompat="@drawable/dollar"
-                            app:tint="#FFFFFF" />
+                            app:tint="#000000" />
 
                         <Spinner
                             android:id="@+id/priceSp"
@@ -208,7 +209,7 @@
                         android:layout_height="match_parent"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:background="@drawable/black_box_background"
+                        android:background="@drawable/white_box_background"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="8dp">
@@ -217,7 +218,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             app:srcCompat="@drawable/time"
-                            app:tint="#FFFFFF" />
+                            app:tint="#000000" />
 
                         <Spinner
                             android:id="@+id/timeSp"
@@ -252,7 +253,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Ưu đãi hôm nay 🔥"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#000000"
                                 android:textSize="16sp" />
 
                             <TextView
@@ -260,7 +261,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
                                 android:text="GIẢM 50%"
-                                android:textColor="#FFFFFF"
+                                android:textColor="#000000"
                                 android:textSize="32sp"
                                 android:textStyle="bold" />
 
@@ -296,7 +297,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Danh mục"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#000000"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -333,7 +334,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Món ăn ngon nhất"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#000000"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -405,7 +406,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Trang chủ"
-                        android:textColor="#BDBDBD"
+                        android:textColor="#666666"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -427,7 +428,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đơn hàng"
-                        android:textColor="#BDBDBD"
+                        android:textColor="#666666"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -453,7 +454,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Yêu thích"
-                        android:textColor="#BDBDBD"
+                        android:textColor="#666666"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -475,7 +476,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Tài khoản"
-                        android:textColor="#BDBDBD"
+                        android:textColor="#666666"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -494,7 +495,8 @@
                     android:layout_height="34dp"
                     android:layout_gravity="center"
                     android:src="@drawable/basket"
-                    app:tint="#FFFFFF" />
+                    app:tint="#000000"
+                    android:textColor="#000000" />
 
                 <TextView
                     android:id="@+id/bottomCartCountTxt"
@@ -505,7 +507,7 @@
                     android:background="@drawable/orange_circle_bg"
                     android:gravity="center"
                     android:text="0"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#000000"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:visibility="gone" />

@@ -1,11 +1,13 @@
 package com.example.app_food.Adapter
 
+import android.content.Intent
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.example.app_food.Activity.OrderDetailActivity
 import com.example.app_food.Model.OrderModel
 import com.example.app_food.databinding.ViewholderOrderBinding
 import com.google.firebase.database.FirebaseDatabase
@@ -36,16 +38,29 @@ class OrderAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
-        holder.binding.orderIdTxt.text = "#${item.OrderId.takeLast(6)}"
-        holder.binding.customerTxt.text = item.CustomerName
-        holder.binding.phoneTxt.text = item.Phone
-        holder.binding.addressTxt.text = item.Address
-        holder.binding.paymentTxt.text = item.PaymentMethod
-        holder.binding.totalTxt.text = formatVND(item.Total)
+        holder.binding.orderIdTxt.text = "Mã đơn: #${item.OrderId.takeLast(6)}"
+        holder.binding.customerTxt.text = "Khách hàng: ${item.CustomerName}"
+        holder.binding.phoneTxt.text = "SĐT: ${item.Phone}"
+        holder.binding.addressTxt.text = "Địa chỉ: ${item.Address}"
+        holder.binding.paymentTxt.text = "Thanh toán: ${item.PaymentMethod}"
+        holder.binding.totalTxt.text = "Tổng tiền: ${formatVND(item.Total)}"
         holder.binding.statusTxt.text = item.Status
 
         setStatusColor(holder, item.Status)
         setupAdminButtons(holder, item)
+
+        holder.itemView.setOnClickListener {
+            val intent = Intent(holder.itemView.context, OrderDetailActivity::class.java)
+            intent.putExtra("orderId", item.OrderId)
+            intent.putExtra("customerName", item.CustomerName)
+            intent.putExtra("phone", item.Phone)
+            intent.putExtra("address", item.Address)
+            intent.putExtra("paymentMethod", item.PaymentMethod)
+            intent.putExtra("status", item.Status)
+            intent.putExtra("total", item.Total)
+            intent.putExtra("items", item.Items)
+            holder.itemView.context.startActivity(intent)
+        }
     }
 
     private fun setupAdminButtons(holder: ViewHolder, item: OrderModel) {
@@ -63,27 +78,23 @@ class OrderAdapter(
             "Chờ duyệt" -> {
                 holder.binding.confirmOrderBtn.visibility = View.VISIBLE
                 holder.binding.cancelOrderBtn.visibility = View.VISIBLE
-                holder.binding.confirmOrderBtn.text = "Xác nhận đơn hàng"
+                holder.binding.confirmOrderBtn.text = "Xác nhận"
+                holder.binding.cancelOrderBtn.text = "Hủy"
             }
 
             "Đã xác nhận" -> {
                 holder.binding.shipOrderBtn.visibility = View.VISIBLE
                 holder.binding.cancelOrderBtn.visibility = View.VISIBLE
-                holder.binding.shipOrderBtn.text = "Bắt đầu giao hàng"
+                holder.binding.shipOrderBtn.text = "Giao"
             }
 
             "Đang giao" -> {
                 holder.binding.doneOrderBtn.visibility = View.VISIBLE
-                holder.binding.doneOrderBtn.text = "Hoàn thành đơn"
-            }
-
-            "Hoàn thành", "Đã hủy", "Đã nhận" -> {
-                holder.binding.adminActionBox.visibility = View.GONE
+                holder.binding.doneOrderBtn.text = "Hoàn thành"
             }
 
             else -> {
-                holder.binding.confirmOrderBtn.visibility = View.VISIBLE
-                holder.binding.cancelOrderBtn.visibility = View.VISIBLE
+                holder.binding.adminActionBox.visibility = View.GONE
             }
         }
 
@@ -104,17 +115,9 @@ class OrderAdapter(
         }
     }
 
-    private fun updateStatus(
-        holder: ViewHolder,
-        item: OrderModel,
-        status: String
-    ) {
+    private fun updateStatus(holder: ViewHolder, item: OrderModel, status: String) {
         if (item.OrderId.isEmpty()) {
-            Toast.makeText(
-                holder.itemView.context,
-                "Không tìm thấy mã đơn",
-                Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(holder.itemView.context, "Không tìm thấy mã đơn", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -127,27 +130,21 @@ class OrderAdapter(
             .child(item.OrderId)
             .updateChildren(updates)
             .addOnSuccessListener {
-                Toast.makeText(
-                    holder.itemView.context,
-                    "Cập nhật trạng thái thành công",
-                    Toast.LENGTH_SHORT
-                ).show()
+                item.Status = status
+                notifyItemChanged(holder.adapterPosition)
+                Toast.makeText(holder.itemView.context, "Đã cập nhật trạng thái", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener {
-                Toast.makeText(
-                    holder.itemView.context,
-                    "Cập nhật trạng thái thất bại",
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(holder.itemView.context, "Cập nhật thất bại", Toast.LENGTH_SHORT).show()
             }
     }
 
     private fun setStatusColor(holder: ViewHolder, status: String) {
         val color = when (status) {
-            "Chờ duyệt" -> "#FFB300"
+            "Chờ duyệt" -> "#FF9800"
             "Đã xác nhận" -> "#2196F3"
             "Đang giao" -> "#7E57C2"
-            "Hoàn thành", "Đã nhận" -> "#2ECC71"
+            "Hoàn thành", "Đã nhận" -> "#4CAF50"
             "Đã hủy" -> "#F44336"
             else -> "#FF6B00"
         }
@@ -156,7 +153,6 @@ class OrderAdapter(
     }
 
     private fun formatVND(price: Double): String {
-        val formatter = NumberFormat.getNumberInstance(Locale("vi", "VN"))
-        return formatter.format(price) + "đ"
+        return NumberFormat.getNumberInstance(Locale("vi", "VN")).format(price) + "đ"
     }
 }

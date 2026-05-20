@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#121212">
+    android:background="#FFFFFF">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,13 +17,13 @@
             android:layout_height="115dp"
             android:layout_gravity="center"
             android:layout_marginTop="28dp"
-            android:src="@drawable/logo" />
+            android:src="@drawable/logoo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Tạo tài khoản"
-            android:textColor="#FFFFFF"
+            android:textColor="#000000"
             android:textSize="30sp"
             android:textStyle="bold"
             android:layout_gravity="center"
@@ -33,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Đăng ký để đặt món nhanh hơn"
-            android:textColor="#BDBDBD"
+            android:textColor="#666666"
             android:textSize="15sp"
             android:layout_gravity="center"
             android:layout_marginTop="6dp"
@@ -48,8 +48,8 @@
             android:drawablePadding="12dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9E9E"
+            android:textColor="#000000"
+            android:textColorHint="#888888"
             android:background="@drawable/edittext_background"
             android:layout_marginBottom="14dp" />
 
@@ -63,8 +63,8 @@
             android:drawablePadding="12dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9E9E"
+            android:textColor="#000000"
+            android:textColorHint="#888888"
             android:background="@drawable/edittext_background"
             android:layout_marginBottom="14dp" />
 
@@ -78,8 +78,8 @@
             android:drawablePadding="12dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9E9E"
+            android:textColor="#000000"
+            android:textColorHint="#888888"
             android:background="@drawable/edittext_background"
             android:layout_marginBottom="14dp" />
 
@@ -93,8 +93,8 @@
             android:drawablePadding="12dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9E9E"
+            android:textColor="#000000"
+            android:textColorHint="#888888"
             android:background="@drawable/edittext_background"
             android:layout_marginBottom="14dp" />
 
@@ -108,8 +108,8 @@
             android:drawablePadding="12dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9E9E9E"
+            android:textColor="#000000"
+            android:textColorHint="#888888"
             android:background="@drawable/edittext_background"
             android:layout_marginBottom="22dp" />
 
@@ -134,7 +134,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Đã có tài khoản?"
-                android:textColor="#BDBDBD" />
+                android:textColor="#666666" />
 
             <TextView
                 android:id="@+id/txtLogin"

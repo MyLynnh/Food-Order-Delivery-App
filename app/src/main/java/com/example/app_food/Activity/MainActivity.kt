@@ -147,7 +147,11 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 R.id.menu_favorite -> {
-                    Toast.makeText(this, "Danh sách yêu thích đang phát triển", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        "Danh sách yêu thích đang phát triển",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
 
                 R.id.menu_cart -> {
@@ -186,7 +190,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.navFavorite.setOnClickListener {
-            Toast.makeText(this, "Danh sách yêu thích đang phát triển", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Danh sách yêu thích đang phát triển",
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         binding.navHome.setOnClickListener {
@@ -205,7 +213,11 @@ class MainActivity : AppCompatActivity() {
             val keyword = binding.searchText.text.toString().trim()
 
             if (keyword.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập món cần tìm", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "Vui lòng nhập món cần tìm",
+                    Toast.LENGTH_SHORT
+                ).show()
             } else {
                 val intent = Intent(this, SearchFoodActivity::class.java)
                 intent.putExtra("keyword", keyword)
@@ -214,7 +226,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.orderNowBtn.setOnClickListener {
-            Toast.makeText(this, "Khuyến mãi hôm nay 🔥", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Khuyến mãi hôm nay 🔥",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -227,35 +243,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         database.child("Users").child(user.uid)
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    val username = snapshot.child("username").value?.toString()
-                    val email = snapshot.child("email").value?.toString() ?: user.email
+            .addListenerForSingleValueEvent(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        val username = snapshot.child("username").value?.toString()
+                        val email = snapshot.child("email").value?.toString() ?: user.email
 
-                    val displayName =
-                        if (!username.isNullOrEmpty()) {
-                            username
-                        } else if (!email.isNullOrEmpty()) {
-                            email
-                        } else {
-                            "Người dùng"
+                        val displayName =
+                            if (!username.isNullOrEmpty()) {
+                                username
+                            } else if (!email.isNullOrEmpty()) {
+                                email
+                            } else {
+                                "Người dùng"
+                            }
+
+                        binding.userNameTxt.text = displayName
+
+                        try {
+                            val headerView = binding.navigationView.getHeaderView(0)
+                            val drawerNameTxt =
+                                headerView.findViewById<TextView>(R.id.userNameTxt)
+                            drawerNameTxt.text = displayName
+                        } catch (_: Exception) {
                         }
+                    }
 
-                    binding.userNameTxt.text = displayName
-
-                    try {
-                        val headerView = binding.navigationView.getHeaderView(0)
-                        val drawerNameTxt =
-                            headerView.findViewById<TextView>(R.id.userNameTxt)
-                        drawerNameTxt.text = displayName
-                    } catch (_: Exception) {
+                    override fun onCancelled(error: DatabaseError) {
+                        binding.userNameTxt.text = user.email ?: "Người dùng"
                     }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    binding.userNameTxt.text = user.email ?: "Người dùng"
-                }
-            })
+            )
     }
 
     private fun logout() {
@@ -276,27 +294,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupSearchRealtime() {
-        binding.searchText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
+        binding.searchText.addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
 
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-                filterFoodRealtime()
-            }
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    filterFoodRealtime()
+                }
 
-            override fun afterTextChanged(s: Editable?) {
+                override fun afterTextChanged(s: Editable?) {
+                }
             }
-        })
+        )
     }
 
     private fun updateCartCount() {
@@ -353,203 +373,233 @@ class MainActivity : AppCompatActivity() {
         binding.progressBar.visibility = View.VISIBLE
 
         database.child("Category")
-            .addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    categoryList.clear()
+            .addValueEventListener(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        categoryList.clear()
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(CategoryModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(CategoryModel::class.java)
 
-                        if (item != null) {
-                            categoryList.add(item)
+                            if (item != null) {
+                                categoryList.add(item)
+                            }
                         }
+
+                        categoryAdapter.notifyDataSetChanged()
+                        binding.progressBar.visibility = View.GONE
                     }
 
-                    categoryAdapter.notifyDataSetChanged()
-                    binding.progressBar.visibility = View.GONE
+                    override fun onCancelled(error: DatabaseError) {
+                        binding.progressBar.visibility = View.GONE
+                        Toast.makeText(
+                            this@MainActivity,
+                            error.message,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    binding.progressBar.visibility = View.GONE
-                    Toast.makeText(this@MainActivity, error.message, Toast.LENGTH_SHORT).show()
-                }
-            })
+            )
     }
 
     private fun loadBestFoodFromFirebase() {
         database.child("Foods")
-            .addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    bestFoodList.clear()
-                    allFoodList.clear()
+            .addValueEventListener(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        bestFoodList.clear()
+                        allFoodList.clear()
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(FoodModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(FoodModel::class.java)
 
-                        if (item != null) {
-                            allFoodList.add(item)
+                            if (item != null) {
+                                allFoodList.add(item)
 
-                            if (item.BestFood) {
-                                bestFoodList.add(item)
+                                if (item.BestFood) {
+                                    bestFoodList.add(item)
+                                }
                             }
                         }
+
+                        bestFoodAdapter.notifyDataSetChanged()
+                        Log.d("BESTFOOD", bestFoodList.size.toString())
                     }
 
-                    bestFoodAdapter.notifyDataSetChanged()
-                    Log.d("BESTFOOD", bestFoodList.size.toString())
+                    override fun onCancelled(error: DatabaseError) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            error.message,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(this@MainActivity, error.message, Toast.LENGTH_SHORT).show()
-                }
-            })
+            )
     }
 
     private fun loadLocationFromFirebase() {
         database.child("Location")
-            .addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    locationList.clear()
+            .addValueEventListener(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        locationList.clear()
 
-                    val spinnerList = ArrayList<String>()
-                    spinnerList.add("Tất cả địa chỉ")
+                        val spinnerList = ArrayList<String>()
+                        spinnerList.add("Tất cả địa chỉ")
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(LocationModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(LocationModel::class.java)
 
-                        if (item != null) {
-                            locationList.add(item)
-                            spinnerList.add(item.loc)
+                            if (item != null) {
+                                locationList.add(item)
+                                spinnerList.add(item.loc)
+                            }
                         }
+
+                        val adapter = createSpinnerAdapter(spinnerList)
+                        adapter.setDropDownViewResource(
+                            android.R.layout.simple_spinner_dropdown_item
+                        )
+
+                        binding.locationSp.adapter = adapter
+
+                        binding.locationSp.onItemSelectedListener =
+                            object : AdapterView.OnItemSelectedListener {
+                                override fun onItemSelected(
+                                    parent: AdapterView<*>?,
+                                    view: View?,
+                                    position: Int,
+                                    id: Long
+                                ) {
+                                    selectedLocationId =
+                                        if (position == 0) {
+                                            0
+                                        } else {
+                                            locationList[position - 1].Id
+                                        }
+
+                                    filterFoodRealtime()
+                                }
+
+                                override fun onNothingSelected(parent: AdapterView<*>?) {
+                                }
+                            }
                     }
 
-                    val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(
-                        android.R.layout.simple_spinner_dropdown_item
-                    )
-
-                    binding.locationSp.adapter = adapter
-
-                    binding.locationSp.onItemSelectedListener =
-                        object : AdapterView.OnItemSelectedListener {
-                            override fun onItemSelected(
-                                parent: AdapterView<*>?,
-                                view: View?,
-                                position: Int,
-                                id: Long
-                            ) {
-                                selectedLocationId =
-                                    if (position == 0) 0 else locationList[position - 1].Id
-
-                                filterFoodRealtime()
-                            }
-
-                            override fun onNothingSelected(parent: AdapterView<*>?) {
-                            }
-                        }
+                    override fun onCancelled(error: DatabaseError) {
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                }
-            })
+            )
     }
 
     private fun loadPriceFromFirebase() {
         database.child("Price")
-            .addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    priceList.clear()
+            .addValueEventListener(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        priceList.clear()
 
-                    val spinnerList = ArrayList<String>()
-                    spinnerList.add("Tất cả giá")
+                        val spinnerList = ArrayList<String>()
+                        spinnerList.add("Tất cả giá")
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(PriceModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(PriceModel::class.java)
 
-                        if (item != null) {
-                            priceList.add(item)
-                            spinnerList.add(item.Value)
+                            if (item != null) {
+                                priceList.add(item)
+                                spinnerList.add(item.Value)
+                            }
                         }
+
+                        val adapter = createSpinnerAdapter(spinnerList)
+                        adapter.setDropDownViewResource(
+                            android.R.layout.simple_spinner_dropdown_item
+                        )
+
+                        binding.priceSp.adapter = adapter
+
+                        binding.priceSp.onItemSelectedListener =
+                            object : AdapterView.OnItemSelectedListener {
+                                override fun onItemSelected(
+                                    parent: AdapterView<*>?,
+                                    view: View?,
+                                    position: Int,
+                                    id: Long
+                                ) {
+                                    selectedPriceId =
+                                        if (position == 0) {
+                                            0
+                                        } else {
+                                            priceList[position - 1].Id
+                                        }
+
+                                    filterFoodRealtime()
+                                }
+
+                                override fun onNothingSelected(parent: AdapterView<*>?) {
+                                }
+                            }
                     }
 
-                    val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(
-                        android.R.layout.simple_spinner_dropdown_item
-                    )
-
-                    binding.priceSp.adapter = adapter
-
-                    binding.priceSp.onItemSelectedListener =
-                        object : AdapterView.OnItemSelectedListener {
-                            override fun onItemSelected(
-                                parent: AdapterView<*>?,
-                                view: View?,
-                                position: Int,
-                                id: Long
-                            ) {
-                                selectedPriceId =
-                                    if (position == 0) 0 else priceList[position - 1].Id
-
-                                filterFoodRealtime()
-                            }
-
-                            override fun onNothingSelected(parent: AdapterView<*>?) {
-                            }
-                        }
+                    override fun onCancelled(error: DatabaseError) {
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                }
-            })
+            )
     }
 
     private fun loadTimeFromFirebase() {
         database.child("Time")
-            .addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    timeList.clear()
+            .addValueEventListener(
+                object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        timeList.clear()
 
-                    val spinnerList = ArrayList<String>()
-                    spinnerList.add("Tất cả giờ")
+                        val spinnerList = ArrayList<String>()
+                        spinnerList.add("Tất cả giờ")
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(TimeModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(TimeModel::class.java)
 
-                        if (item != null) {
-                            timeList.add(item)
-                            spinnerList.add(item.Value)
+                            if (item != null) {
+                                timeList.add(item)
+                                spinnerList.add(item.Value)
+                            }
                         }
+
+                        val adapter = createSpinnerAdapter(spinnerList)
+                        adapter.setDropDownViewResource(
+                            android.R.layout.simple_spinner_dropdown_item
+                        )
+
+                        binding.timeSp.adapter = adapter
+
+                        binding.timeSp.onItemSelectedListener =
+                            object : AdapterView.OnItemSelectedListener {
+                                override fun onItemSelected(
+                                    parent: AdapterView<*>?,
+                                    view: View?,
+                                    position: Int,
+                                    id: Long
+                                ) {
+                                    selectedTimeId =
+                                        if (position == 0) {
+                                            0
+                                        } else {
+                                            timeList[position - 1].Id
+                                        }
+
+                                    filterFoodRealtime()
+                                }
+
+                                override fun onNothingSelected(parent: AdapterView<*>?) {
+                                }
+                            }
                     }
 
-                    val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(
-                        android.R.layout.simple_spinner_dropdown_item
-                    )
-
-                    binding.timeSp.adapter = adapter
-
-                    binding.timeSp.onItemSelectedListener =
-                        object : AdapterView.OnItemSelectedListener {
-                            override fun onItemSelected(
-                                parent: AdapterView<*>?,
-                                view: View?,
-                                position: Int,
-                                id: Long
-                            ) {
-                                selectedTimeId =
-                                    if (position == 0) 0 else timeList[position - 1].Id
-
-                                filterFoodRealtime()
-                            }
-
-                            override fun onNothingSelected(parent: AdapterView<*>?) {
-                            }
-                        }
+                    override fun onCancelled(error: DatabaseError) {
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                }
-            })
+            )
     }
 
     private fun filterFoodRealtime() {

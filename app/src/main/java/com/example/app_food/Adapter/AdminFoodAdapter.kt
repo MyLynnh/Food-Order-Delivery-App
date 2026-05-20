@@ -24,7 +24,10 @@ class AdminFoodAdapter(
 
     private val database = FirebaseDatabase.getInstance().reference
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): ViewHolder {
         val binding = ItemAdminFoodBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -34,9 +37,14 @@ class AdminFoodAdapter(
         return ViewHolder(binding)
     }
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemCount(): Int {
+        return items.size
+    }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(
+        holder: ViewHolder,
+        position: Int
+    ) {
         val item = items[position]
 
         holder.binding.foodNameTxt.text = item.Title
@@ -67,6 +75,7 @@ class AdminFoodAdapter(
                     "Không tìm thấy ID sản phẩm",
                     Toast.LENGTH_SHORT
                 ).show()
+
                 return@setOnClickListener
             }
 

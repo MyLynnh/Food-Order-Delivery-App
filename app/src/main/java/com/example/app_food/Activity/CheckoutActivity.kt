@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.app_food.Helper.ManagmentCart
+import com.example.app_food.Model.FoodModel
 import com.example.app_food.Model.OrderModel
 import com.example.app_food.R
 import com.example.app_food.databinding.ActivityCheckoutBinding
@@ -142,7 +143,9 @@ class CheckoutActivity : AppCompatActivity() {
 
         binding.orderItemsLayout.removeAllViews()
 
-        for (item in ManagmentCart.getListCart()) {
+        val cartList: ArrayList<FoodModel> = ManagmentCart.getListCart()
+
+        for (item: FoodModel in cartList) {
             val view = layoutInflater.inflate(
                 R.layout.item_checkout_food,
                 binding.orderItemsLayout,
@@ -154,9 +157,16 @@ class CheckoutActivity : AppCompatActivity() {
             val quantity = view.findViewById<TextView>(R.id.quantityTxt)
             val price = view.findViewById<TextView>(R.id.priceTxt)
 
+            val quantityValue =
+                if (item.numberInCart <= 0) {
+                    1
+                } else {
+                    item.numberInCart
+                }
+
             title.text = item.Title
-            quantity.text = "Số lượng: ${item.numberInCart}"
-            price.text = formatVND(item.Price * item.numberInCart)
+            quantity.text = "Số lượng: $quantityValue"
+            price.text = formatVND(item.Price * quantityValue)
 
             val imageId = resources.getIdentifier(
                 item.ImagePath,

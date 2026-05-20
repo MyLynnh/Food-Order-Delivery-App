@@ -36,16 +36,27 @@ class ListFoodActivity : AppCompatActivity() {
         database = FirebaseDatabase.getInstance().reference
 
         categoryId = intent.getIntExtra("categoryId", 0)
-        categoryName = intent.getStringExtra("categoryName") ?: "Danh sách món"
-        firstKeyword = intent.getStringExtra("keyword") ?: ""
+
+        categoryName =
+            intent.getStringExtra("categoryName")
+                ?: "Danh sách món ăn"
+
+        firstKeyword =
+            intent.getStringExtra("keyword")
+                ?: ""
 
         binding.titleTxt.text = categoryName
 
-        adapter = FoodListAdapter(this, foodList) {
+        adapter = FoodListAdapter(
+            this,
+            foodList
+        ) {
             updateCartCount()
         }
 
-        binding.foodListView.layoutManager = GridLayoutManager(this, 2)
+        binding.foodListView.layoutManager =
+            GridLayoutManager(this, 2)
+
         binding.foodListView.adapter = adapter
 
         binding.backBtn.setOnClickListener {
@@ -53,22 +64,42 @@ class ListFoodActivity : AppCompatActivity() {
         }
 
         binding.cartBtn.setOnClickListener {
-            startActivity(Intent(this, CartActivity::class.java))
+            startActivity(
+                Intent(
+                    this,
+                    CartActivity::class.java
+                )
+            )
         }
 
         binding.searchBtn.setOnClickListener {
             filterFood()
         }
 
-        binding.searchEdt.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        binding.searchEdt.addTextChangedListener(
+            object : TextWatcher {
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                filterFood()
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    filterFood()
+                }
+
+                override fun afterTextChanged(s: Editable?) {
+                }
             }
-
-            override fun afterTextChanged(s: Editable?) {}
-        })
+        )
 
         if (firstKeyword.isNotEmpty()) {
             binding.searchEdt.setText(firstKeyword)
@@ -85,6 +116,7 @@ class ListFoodActivity : AppCompatActivity() {
     }
 
     private fun updateCartCount() {
+
         val count = ManagmentCart.getTotalQuantity()
 
         if (count > 0) {
@@ -96,44 +128,62 @@ class ListFoodActivity : AppCompatActivity() {
     }
 
     private fun loadFood() {
+
         database.child("Foods")
-            .addValueEventListener(object : ValueEventListener {
+            .addValueEventListener(
+                object : ValueEventListener {
 
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    allFoodList.clear()
+                    override fun onDataChange(snapshot: DataSnapshot) {
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(FoodModel::class.java)
+                        allFoodList.clear()
 
-                        if (item != null) {
-                            allFoodList.add(item)
+                        for (child in snapshot.children) {
+
+                            val item =
+                                child.getValue(
+                                    FoodModel::class.java
+                                )
+
+                            if (item != null) {
+                                allFoodList.add(item)
+                            }
                         }
+
+                        filterFood()
                     }
 
-                    filterFood()
-                }
+                    override fun onCancelled(error: DatabaseError) {
 
-                override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(
-                        this@ListFoodActivity,
-                        error.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                        Toast.makeText(
+                            this@ListFoodActivity,
+                            error.message,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-            })
+            )
     }
 
     private fun filterFood() {
-        val keyword = binding.searchEdt.text.toString().trim().lowercase()
+
+        val keyword =
+            binding.searchEdt.text
+                .toString()
+                .trim()
+                .lowercase()
 
         foodList.clear()
 
         for (item in allFoodList) {
+
             val matchCategory =
-                categoryId == 0 || item.CategoryId == categoryId
+                categoryId == 0 ||
+                        item.CategoryId == categoryId
 
             val matchSearch =
-                keyword.isEmpty() || item.Title.lowercase().contains(keyword)
+                keyword.isEmpty() ||
+                        item.Title.lowercase()
+                            .contains(keyword)
 
             if (matchCategory && matchSearch) {
                 foodList.add(item)

@@ -12,7 +12,11 @@ import com.example.app_food.Adapter.FoodListAdapter
 import com.example.app_food.Helper.ManagmentCart
 import com.example.app_food.Model.FoodModel
 import com.example.app_food.databinding.ActivityListFoodBinding
-import com.google.firebase.database.*
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class SearchFoodActivity : AppCompatActivity() {
 
@@ -68,28 +72,31 @@ class SearchFoodActivity : AppCompatActivity() {
             filterFood()
         }
 
-        binding.searchEdt.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(
-                s: CharSequence?,
-                start: Int,
-                count: Int,
-                after: Int
-            ) {
-            }
+        binding.searchEdt.addTextChangedListener(
+            object : TextWatcher {
 
-            override fun onTextChanged(
-                s: CharSequence?,
-                start: Int,
-                before: Int,
-                count: Int
-            ) {
-                keyword = s.toString().trim()
-                filterFood()
-            }
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
 
-            override fun afterTextChanged(s: Editable?) {
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    keyword = s.toString().trim()
+                    filterFood()
+                }
+
+                override fun afterTextChanged(s: Editable?) {
+                }
             }
-        })
+        )
 
         updateCartCount()
         loadFood()
@@ -113,30 +120,32 @@ class SearchFoodActivity : AppCompatActivity() {
 
     private fun loadFood() {
         database.child("Foods")
-            .addValueEventListener(object : ValueEventListener {
+            .addValueEventListener(
+                object : ValueEventListener {
 
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    allFoodList.clear()
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        allFoodList.clear()
 
-                    for (child in snapshot.children) {
-                        val item = child.getValue(FoodModel::class.java)
+                        for (child in snapshot.children) {
+                            val item = child.getValue(FoodModel::class.java)
 
-                        if (item != null) {
-                            allFoodList.add(item)
+                            if (item != null) {
+                                allFoodList.add(item)
+                            }
                         }
+
+                        filterFood()
                     }
 
-                    filterFood()
+                    override fun onCancelled(error: DatabaseError) {
+                        Toast.makeText(
+                            this@SearchFoodActivity,
+                            error.message,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(
-                        this@SearchFoodActivity,
-                        error.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
+            )
     }
 
     private fun filterFood() {
