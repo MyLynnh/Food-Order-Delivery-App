@@ -37,10 +37,12 @@
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@drawable/logo"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"/>
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.0" />
 
                 <ImageView
                     android:id="@+id/backBtn"
@@ -58,18 +60,19 @@
 
                 <ImageView
                     android:id="@+id/favBtn"
-                    android:layout_width="103dp"
-                    android:layout_height="93dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_marginBottom="-29dp"
-
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="18dp"
+                    android:layout_marginBottom="-28dp"
+                    android:background="@drawable/detail_circle_bg"
+                    android:clickable="true"
                     android:elevation="20dp"
-                    android:padding="15dp"
-                    android:src="@drawable/favorite_white"
-
+                    android:focusable="true"
+                    android:padding="-10dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_heart_white"
                     app:layout_constraintBottom_toBottomOf="@id/imageView"
                     app:layout_constraintEnd_toEndOf="parent" />
-
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <LinearLayout

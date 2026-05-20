@@ -17,7 +17,10 @@ class CategoryAdapter(
     class ViewHolder(val binding: ViewholderCategoryBinding) :
         RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): ViewHolder {
         val binding = ViewholderCategoryBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -26,15 +29,22 @@ class CategoryAdapter(
         return ViewHolder(binding)
     }
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemCount(): Int {
+        return items.size
+    }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(
+        holder: ViewHolder,
+        position: Int
+    ) {
         val item = items[position]
 
         holder.binding.titleTxt.text = item.Name
 
+        val imageName = cleanDrawableName(item.ImagePath)
+
         val imageId = context.resources.getIdentifier(
-            item.ImagePath,
+            imageName,
             "drawable",
             context.packageName
         )
@@ -48,5 +58,12 @@ class CategoryAdapter(
         holder.itemView.setOnClickListener {
             onItemClick(item)
         }
+    }
+
+    private fun cleanDrawableName(imagePath: String): String {
+        return imagePath
+            .trim()
+            .removePrefix("@drawable/")
+            .substringBeforeLast(".")
     }
 }

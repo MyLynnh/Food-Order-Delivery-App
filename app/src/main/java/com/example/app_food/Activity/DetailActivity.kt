@@ -1,6 +1,7 @@
 package com.example.app_food.Activity
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -11,6 +12,7 @@ import com.example.app_food.Model.FoodModel
 import com.example.app_food.Model.ReviewModel
 import com.example.app_food.R
 import com.example.app_food.databinding.ActivityDetailBinding
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import java.text.NumberFormat
 import java.util.Locale
@@ -22,8 +24,11 @@ class DetailActivity : AppCompatActivity() {
     private var food: FoodModel? = null
     private var quantity = 1
     private var totalPrice = 0.0
+    private var isFavorite = false
 
+    private val auth = FirebaseAuth.getInstance()
     private val database = FirebaseDatabase.getInstance().reference
+
     private val reviewList = ArrayList<ReviewModel>()
     private lateinit var reviewAdapter: ReviewAdapter
 
@@ -44,6 +49,7 @@ class DetailActivity : AppCompatActivity() {
         setupReview()
         showFoodDetail()
         setButtons()
+        setupFavorite()
 
         food?.let {
             loadReviews(it.Id)
@@ -54,6 +60,7 @@ class DetailActivity : AppCompatActivity() {
         super.onResume()
         food?.let {
             loadReviews(it.Id)
+            checkFavorite(it)
         }
     }
 
@@ -83,6 +90,109 @@ class DetailActivity : AppCompatActivity() {
             binding.imageView.setImageResource(imageId)
         } else {
             binding.imageView.setImageResource(R.drawable.logo)
+        }
+    }
+
+    private fun setButtons() {
+        binding.backBtn.setOnClickListener {
+            finish()
+        }
+
+        binding.plusBtn.setOnClickListener {
+            quantity++
+            updateTotal()
+        }
+
+        binding.minusBtn.setOnClickListener {
+            if (quantity > 1) {
+                quantity--
+                updateTotal()
+            }
+        }
+
+        binding.addBtn.setOnClickListener {
+            val item = food ?: return@setOnClickListener
+
+            item.numberInCart = quantity
+            ManagmentCart.insertFood(item)
+
+            Toast.makeText(
+                this,
+                "Đã thêm $quantity món vào giỏ hàng",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            startActivity(Intent(this, CartActivity::class.java))
+        }
+    }
+
+    private fun setupFavorite() {
+        val item = food ?: return
+        checkFavorite(item)
+
+        binding.favBtn.setOnClickListener {
+            val uid = auth.currentUser?.uid
+
+            if (uid == null) {
+                Toast.makeText(this, "Bạn cần đăng nhập để dùng yêu thích", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val favRef = database.child("Favorites")
+                .child(uid)
+                .child(item.Id.toString())
+
+            if (isFavorite) {
+                favRef.removeValue()
+                    .addOnSuccessListener {
+                        isFavorite = false
+                        updateFavoriteIcon()
+                        Toast.makeText(this, "Đã bỏ khỏi yêu thích", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Xóa yêu thích thất bại", Toast.LENGTH_SHORT).show()
+                    }
+            } else {
+                favRef.setValue(item)
+                    .addOnSuccessListener {
+                        isFavorite = true
+                        updateFavoriteIcon()
+                        Toast.makeText(this, "Đã thêm vào yêu thích", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Thêm yêu thích thất bại", Toast.LENGTH_SHORT).show()
+                    }
+            }
+        }
+    }
+
+    private fun checkFavorite(item: FoodModel) {
+        val uid = auth.currentUser?.uid
+
+        if (uid == null) {
+            isFavorite = false
+            updateFavoriteIcon()
+            return
+        }
+
+        database.child("Favorites")
+            .child(uid)
+            .child(item.Id.toString())
+            .get()
+            .addOnSuccessListener { snapshot ->
+                isFavorite = snapshot.exists()
+                updateFavoriteIcon()
+            }
+    }
+
+    private fun updateFavoriteIcon() {
+        // Đồng bộ hóa việc dùng chung ảnh ic_heart_white và thay đổi màu tint dựa vào trạng thái
+        if (isFavorite) {
+            binding.favBtn.setImageResource(R.drawable.ic_heart_white)
+            binding.favBtn.setColorFilter(Color.parseColor("#FF4D6D")) // Màu hồng/đỏ khi đã thích
+        } else {
+            binding.favBtn.setImageResource(R.drawable.ic_heart_white)
+            binding.favBtn.setColorFilter(Color.parseColor("#BBBBBB")) // Màu xám khi chưa thích
         }
     }
 
@@ -119,9 +229,9 @@ class DetailActivity : AppCompatActivity() {
 
                     if (reviewList.isEmpty()) {
                         binding.reviewTitleTxt.text = "Chưa có đánh giá sản phẩm"
-                        binding.rateTxt.text = "${food?.Star ?: 0.0} đánh giá"
                     } else {
                         val avg = totalRating / reviewList.size
+
                         binding.reviewTitleTxt.text =
                             "Đánh giá sản phẩm (${reviewList.size})"
 
@@ -139,39 +249,6 @@ class DetailActivity : AppCompatActivity() {
                     ).show()
                 }
             })
-    }
-
-    private fun setButtons() {
-        binding.backBtn.setOnClickListener {
-            finish()
-        }
-
-        binding.plusBtn.setOnClickListener {
-            quantity++
-            updateTotal()
-        }
-
-        binding.minusBtn.setOnClickListener {
-            if (quantity > 1) {
-                quantity--
-                updateTotal()
-            }
-        }
-
-        binding.addBtn.setOnClickListener {
-            val item = food ?: return@setOnClickListener
-
-            item.numberInCart = quantity
-            ManagmentCart.insertFood(item)
-
-            Toast.makeText(
-                this,
-                "Đã thêm $quantity món vào giỏ hàng",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            startActivity(Intent(this, CartActivity::class.java))
-        }
     }
 
     private fun updateTotal() {

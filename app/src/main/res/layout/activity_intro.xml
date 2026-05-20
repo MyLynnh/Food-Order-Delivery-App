@@ -7,71 +7,142 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FA5261">
+    android:background="#F8F8F8">
 
+    <!-- Background -->
 
-    <!-- Ảnh nền -->
     <ImageView
         android:id="@+id/imageBackground"
         android:layout_width="match_parent"
-        android:layout_height="673dp"
+        android:layout_height="match_parent"
+        android:alpha="0.12"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
         android:src="@drawable/orange_background" />
 
-    <!-- Ảnh món ăn -->
+    <!-- Vòng tròn trang trí -->
 
+    <View
+        android:layout_width="170dp"
+        android:layout_height="170dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="-40dp"
+        android:layout_marginEnd="-40dp"
+        android:background="@drawable/circle_border" />
+
+    <View
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="-50dp"
+        android:background="@drawable/circle_border" />
+
+    <View
+        android:layout_width="90dp"
+        android:layout_height="90dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="250dp"
+        android:layout_marginEnd="-30dp"
+        android:background="@drawable/circle_border" />
+
+    <!-- Ảnh món ăn -->
 
     <ImageView
         android:id="@+id/imageView12"
-        android:layout_width="wrap_content"
-        android:layout_height="651dp"
+        android:layout_width="320dp"
+        android:layout_height="320dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="60dp"
         android:contentDescription="@null"
-        android:src="@drawable/intro_pic" />
+        android:scaleType="fitCenter"
+        android:src="@drawable/intro_picc" />
+
+    <!-- Arc -->
 
     <ImageView
         android:id="@+id/imageView14"
-        android:layout_width="515dp"
-        android:layout_height="430dp"
+        android:layout_width="520dp"
+        android:layout_height="420dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="-20dp"
+        android:alpha="0.95"
         android:contentDescription="@null"
         android:src="@drawable/arc" />
 
+    <!-- Title -->
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="410dp"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Food Delivery"
+            android:textColor="#FF4D5A"
+            android:textSize="38sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-black" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Order Now"
+            android:textColor="#13294B"
+            android:textSize="38sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-black" />
+
+    </LinearLayout>
+
+    <!-- Description -->
+
     <TextView
-        android:id="@+id/txtTitle"
-        android:layout_width="492dp"
-        android:layout_height="65dp"
-        android:layout_gravity="bottom|start"
-        android:layout_marginStart="15dp"
-        android:layout_marginBottom="120dp"
-        android:text="Food Order Delivery App"
-        android:textColor="@android:color/white"
-        android:textSize="35sp"
-        android:textStyle="bold" />
+        android:id="@+id/txtDesc"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="540dp"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:text="Đặt món ăn yêu thích của bạn một cách nhanh chóng và dễ dàng."
+        android:textColor="#5A5A5A"
+        android:textSize="16sp" />
+
+    <!-- Signup -->
 
     <TextView
         android:id="@+id/btnSignup"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="140dp"
+        android:layout_height="55dp"
         android:layout_gravity="bottom|start"
         android:layout_marginStart="35dp"
         android:layout_marginBottom="40dp"
-        android:text="Signup"
+        android:background="@drawable/button_signup"
+        android:gravity="center"
+        android:text="Đăng ký"
         android:textColor="@android:color/white"
         android:textSize="20sp"
         android:textStyle="bold" />
 
     <!-- Login -->
+
     <TextView
         android:id="@+id/btnLogin"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="140dp"
+        android:layout_height="55dp"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="35dp"
         android:layout_marginBottom="40dp"
-        android:text="Login"
-        android:textColor="@android:color/white"
+        android:background="@drawable/button_login"
+        android:gravity="center"
+        android:text="Đăng nhập"
+        android:textColor="#FF4D5A"
         android:textSize="20sp"
         android:textStyle="bold" />
 

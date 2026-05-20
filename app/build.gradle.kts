@@ -51,6 +51,12 @@ android {
 }
 
 dependencies {
+    implementation("com.google.firebase:firebase-storage-ktx")
+
+    // Thư viện Glide xử lý và hiển thị hình ảnh từ URL mượt mà
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
+    implementation("com.google.firebase:firebase-database-ktx")
 
     // =========================
     // ANDROID CORE
