@@ -19,137 +19,88 @@ class AdminProductActivity : AppCompatActivity() {
     private val productList = ArrayList<FoodModel>()
     private val fullList = ArrayList<FoodModel>()
 
-    private val database =
-        FirebaseDatabase.getInstance().reference
+    private val database = FirebaseDatabase.getInstance().reference
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        binding =
-            ActivityAdminProductBinding.inflate(layoutInflater)
-
+        binding = ActivityAdminProductBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         setupRecycler()
 
+        // Nút quay lại
         binding.backBtn.setOnClickListener {
             finish()
         }
 
+        // Đã sửa: Chuyển hướng sang AddEditFoodActivity (dùng chung cho Thêm và Sửa)
         binding.addProductBtn.setOnClickListener {
-            startActivity(
-                Intent(
-                    this,
-                    AddFoodActivity::class.java
-                )
-            )
+            startActivity(Intent(this, AddEditFoodActivity::class.java))
         }
 
-        binding.searchEdt.addTextChangedListener(
-            object : TextWatcher {
+        // Khung tìm kiếm sản phẩm
+        binding.searchEdt.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                    filterProduct(s.toString())
-                }
-
-                override fun afterTextChanged(s: Editable?) {
-                }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filterProduct(s.toString())
             }
-        )
+
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
         loadProducts()
     }
 
     private fun setupRecycler() {
-
-        adapter =
-            AdminFoodAdapter(this, productList)
-
-        binding.productView.layoutManager =
-            LinearLayoutManager(this)
-
+        adapter = AdminFoodAdapter(this, productList)
+        binding.productView.layoutManager = LinearLayoutManager(this)
         binding.productView.adapter = adapter
     }
 
     private fun loadProducts() {
+        database.child("Foods").addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                productList.clear()
+                fullList.clear()
 
-        database.child("Foods")
-            .addValueEventListener(object : ValueEventListener {
-
-                override fun onDataChange(snapshot: DataSnapshot) {
-
-                    productList.clear()
-                    fullList.clear()
-
-                    for (child in snapshot.children) {
-
-                        val item =
-                            child.getValue(FoodModel::class.java)
-
-                        if (item != null) {
-
-                            item.keyId =
-                                child.key ?: ""
-
-                            fullList.add(item)
-                        }
+                for (child in snapshot.children) {
+                    val item = child.getValue(FoodModel::class.java)
+                    if (item != null) {
+                        item.keyId = child.key ?: ""
+                        fullList.add(item)
                     }
-
-                    fullList.reverse()
-
-                    productList.addAll(fullList)
-
-                    binding.totalProductTxt.text =
-                        "${productList.size} sản phẩm"
-
-                    adapter.notifyDataSetChanged()
                 }
 
-                override fun onCancelled(error: DatabaseError) {
-                }
-            })
+                // Đảo ngược danh sách để sản phẩm mới nhất hiện lên đầu
+                fullList.reverse()
+                productList.addAll(fullList)
+
+                binding.totalProductTxt.text = "${productList.size} sản phẩm"
+                adapter.notifyDataSetChanged()
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Xử lý lỗi nếu cần thiết
+            }
+        })
     }
 
     private fun filterProduct(keyword: String) {
-
         productList.clear()
 
         if (keyword.isEmpty()) {
-
             productList.addAll(fullList)
-
         } else {
-
             for (item in fullList) {
-
-                if (
-                    item.Title.lowercase()
-                        .contains(
-                            keyword.lowercase()
-                        )
-                ) {
-
+                if (item.Title.lowercase().contains(keyword.lowercase())) {
                     productList.add(item)
                 }
             }
         }
 
-        binding.totalProductTxt.text =
-            "${productList.size} sản phẩm"
-
+        binding.totalProductTxt.text = "${productList.size} sản phẩm"
         adapter.notifyDataSetChanged()
     }
 }

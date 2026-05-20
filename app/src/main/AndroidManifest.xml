@@ -68,7 +68,7 @@
         <activity android:name=".Activity.AddressActivity"/>
         <activity android:name=".Activity.AddAddressActivity"/>
         <activity android:name=".Activity.AdminMainActivity"/>
-        <activity android:name=".Activity.AddFoodActivity"/>
+
 
         <activity android:name=".Activity.AdminCategoryActivity" />
         <activity android:name=".Activity.AdminProductActivity" />
@@ -79,7 +79,9 @@
         <activity android:name=".Activity.FavoriteActivity" />
         <activity android:name=".Activity.ProfileActivity" />
         <activity android:name=".Activity.AddEditCategoryActivity" />
-        <activity android:name=".Activity.EditFoodActivity" android:exported="false"/>
+        <activity
+            android:name=".Activity.AddEditFoodActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
