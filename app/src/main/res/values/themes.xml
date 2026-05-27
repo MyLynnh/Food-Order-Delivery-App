@@ -2,8 +2,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.App_food" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Tùy chỉnh màu nếu muốn -->
-        <!-- <item name="colorPrimary">@color/purple_500</item> -->
+
+        <!-- Màu chính của app -->
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#FF6B00</item>
+
+        <!-- Đổi thanh trạng thái phía trên từ tím sang trắng -->
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+
+        <!-- Icon trên status bar màu đen để nhìn rõ trên nền trắng -->
+        <item name="android:windowLightStatusBar">true</item>
+
+
+        <!-- Không dùng ActionBar mặc định -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+
+        <!-- Nền app trắng -->
+        <item name="android:windowBackground">#FFFFFF</item>
+
     </style>
 
 </resources>

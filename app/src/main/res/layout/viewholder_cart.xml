@@ -28,10 +28,13 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- TITLE -->
+
+        <!-- TOTAL PRICE -->
+
         <TextView
             android:id="@+id/titleTxt"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_width="250dp"
+            android:layout_height="24dp"
             android:layout_marginStart="12dp"
             android:layout_marginTop="4dp"
             android:layout_marginEnd="8dp"
@@ -40,10 +43,10 @@
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/feeEachItem"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toEndOf="@id/pic"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- TOTAL PRICE -->
         <TextView
             android:id="@+id/totalEachItem"
             android:layout_width="wrap_content"
@@ -57,11 +60,14 @@
             app:layout_constraintTop_toBottomOf="@id/titleTxt" />
 
         <!-- ITEM PRICE -->
+
+        <!-- QUANTITY LAYOUT -->
         <TextView
             android:id="@+id/feeEachItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="8dp"
             android:text="119.000đ"
             android:textColor="#FF4B5C"
             android:textSize="17sp"
@@ -69,7 +75,6 @@
             app:layout_constraintBottom_toBottomOf="@id/pic"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- QUANTITY LAYOUT -->
         <LinearLayout
             android:id="@+id/cartControlLayout"
             android:layout_width="wrap_content"
@@ -84,7 +89,7 @@
             <!-- MINUS -->
             <TextView
                 android:id="@+id/minusCartBtn"
-                android:layout_width="30dp"
+                android:layout_width="29dp"
                 android:layout_height="30dp"
                 android:background="@drawable/edittext_background"
                 android:gravity="center"
@@ -96,7 +101,7 @@
             <!-- NUMBER -->
             <TextView
                 android:id="@+id/numberitemTxt"
-                android:layout_width="40dp"
+                android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:gravity="center"
                 android:text="1"

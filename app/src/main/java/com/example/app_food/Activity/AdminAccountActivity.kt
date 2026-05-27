@@ -22,9 +22,16 @@ class AdminAccountActivity : AppCompatActivity() {
         binding = ActivityAdminAccountBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupBackButton()
         loadAdminInfo()
         loadDashboardCount()
         setupClick()
+    }
+
+    private fun setupBackButton() {
+        binding.backBtn.setOnClickListener {
+            finish()
+        }
     }
 
     private fun loadAdminInfo() {
@@ -51,13 +58,11 @@ class AdminAccountActivity : AppCompatActivity() {
     }
 
     private fun getAdminName(email: String): String {
-        return when {
-            email.contains("@") -> {
-                val namePart = email.substringBefore("@")
-                "Admin ${namePart.replaceFirstChar { it.uppercase() }}"
-            }
-
-            else -> "Admin Food App"
+        return if (email.contains("@")) {
+            val namePart = email.substringBefore("@")
+            "Admin ${namePart.replaceFirstChar { it.uppercase() }}"
+        } else {
+            "Admin Food App"
         }
     }
 
@@ -75,8 +80,12 @@ class AdminAccountActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadCount(path: String, onResult: (Int) -> Unit) {
-        database.child(path).get()
+    private fun loadCount(
+        path: String,
+        onResult: (Int) -> Unit
+    ) {
+        database.child(path)
+            .get()
             .addOnSuccessListener { snapshot ->
                 onResult(snapshot.childrenCount.toInt())
             }
@@ -86,10 +95,6 @@ class AdminAccountActivity : AppCompatActivity() {
     }
 
     private fun setupClick() {
-        binding.backBtn.setOnClickListener {
-            finish()
-        }
-
         binding.manageProductBtn.setOnClickListener {
             openActivityIfExists(
                 "com.example.app_food.Activity.AdminProductActivity",
@@ -112,7 +117,7 @@ class AdminAccountActivity : AppCompatActivity() {
         }
 
         binding.changePasswordBtn.setOnClickListener {
-            sendChangePasswordEmail()
+            showChangePasswordDialog()
         }
 
         binding.logoutBtn.setOnClickListener {
@@ -120,7 +125,10 @@ class AdminAccountActivity : AppCompatActivity() {
         }
     }
 
-    private fun openActivityIfExists(className: String, errorMessage: String) {
+    private fun openActivityIfExists(
+        className: String,
+        errorMessage: String
+    ) {
         try {
             val clazz = Class.forName(className)
             startActivity(Intent(this, clazz))
@@ -133,7 +141,7 @@ class AdminAccountActivity : AppCompatActivity() {
         }
     }
 
-    private fun sendChangePasswordEmail() {
+    private fun showChangePasswordDialog() {
         val email = auth.currentUser?.email
 
         if (email.isNullOrEmpty()) {
@@ -150,23 +158,27 @@ class AdminAccountActivity : AppCompatActivity() {
             .setMessage("Bạn có muốn gửi email đặt lại mật khẩu đến:\n$email ?")
             .setNegativeButton("Hủy", null)
             .setPositiveButton("Gửi") { _, _ ->
-                auth.sendPasswordResetEmail(email)
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            this,
-                            "Đã gửi email đổi mật khẩu",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                    .addOnFailureListener {
-                        Toast.makeText(
-                            this,
-                            "Gửi email thất bại",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                sendChangePasswordEmail(email)
             }
             .show()
+    }
+
+    private fun sendChangePasswordEmail(email: String) {
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                Toast.makeText(
+                    this,
+                    "Đã gửi email đổi mật khẩu",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Gửi email thất bại",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
     }
 
     private fun showLogoutDialog() {
@@ -183,7 +195,11 @@ class AdminAccountActivity : AppCompatActivity() {
     private fun logoutAdmin() {
         auth.signOut()
 
-        val intent = Intent(this, LoginActivity::class.java)
+        val intent = Intent(
+            this,
+            LoginActivity::class.java
+        )
+
         intent.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 

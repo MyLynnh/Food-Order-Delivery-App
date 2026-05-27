@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.app_food.databinding.ActivityProfileBinding
 import com.google.firebase.auth.FirebaseAuth
@@ -52,8 +53,58 @@ class ProfileActivity : AppCompatActivity() {
         uid = user.uid
         binding.emailTxt.text = user.email ?: "Chưa có email"
 
+        setupBackButton()
         loadUserInfo()
         setListeners()
+    }
+
+    private fun setupBackButton() {
+        // Đẩy nút mũi tên lên trên để không bị ScrollView che click
+        binding.backBtn.bringToFront()
+        binding.backBtn.elevation = 30f
+
+        binding.backBtn.setOnClickListener {
+            handleBackAction()
+        }
+    }
+
+    private fun handleBackAction() {
+        // Nếu đang mở form sửa hồ sơ thì bấm mũi tên sẽ đóng form trước
+        if (binding.editBox.visibility == View.VISIBLE) {
+            binding.editBox.visibility = View.GONE
+            isEditVisible = false
+            return
+        }
+
+        // Nếu ProfileActivity được mở từ màn hình khác thì quay lại màn hình trước
+        if (!isTaskRoot) {
+            finish()
+            return
+        }
+
+        // Nếu đây là màn hình đầu tiên trong task thì mở lại MainActivity nếu có
+        openMainActivityOrFinish()
+    }
+
+    private fun openMainActivityOrFinish() {
+        val possibleActivities = listOf(
+            "com.example.app_food.Activity.MainActivity",
+            "com.example.app_food.Activity.HomeActivity"
+        )
+
+        for (className in possibleActivities) {
+            try {
+                val clazz = Class.forName(className)
+                val intent = Intent(this, clazz)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                startActivity(intent)
+                finish()
+                return
+            } catch (_: Exception) {
+            }
+        }
+
+        finish()
     }
 
     private fun setListeners() {
@@ -67,8 +118,13 @@ class ProfileActivity : AppCompatActivity() {
 
         binding.editProfileBtn.setOnClickListener {
             isEditVisible = !isEditVisible
+
             binding.editBox.visibility =
-                if (isEditVisible) View.VISIBLE else View.GONE
+                if (isEditVisible) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
         }
 
         binding.saveBtn.setOnClickListener {
@@ -76,26 +132,25 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         binding.orderHistoryBtn.setOnClickListener {
-            startActivity(Intent(this, OrderHistoryActivity::class.java))
+            openActivityIfExists(
+                "com.example.app_food.Activity.OrderHistoryActivity",
+                "Chưa tìm thấy trang lịch sử đơn hàng"
+            )
         }
 
         binding.favoriteBtn.setOnClickListener {
-            startActivity(Intent(this, FavoriteActivity::class.java))
+            openActivityIfExists(
+                "com.example.app_food.Activity.FavoriteActivity",
+                "Chưa tìm thấy trang sản phẩm yêu thích"
+            )
         }
 
         binding.changePasswordBtn.setOnClickListener {
-            sendResetPassword()
+            showResetPasswordDialog()
         }
 
         binding.logoutBtn.setOnClickListener {
-            auth.signOut()
-
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.flags =
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-
-            startActivity(intent)
-            finish()
+            showLogoutDialog()
         }
     }
 
@@ -107,7 +162,7 @@ class ProfileActivity : AppCompatActivity() {
 
                 val username =
                     snapshot.child("username").value?.toString()
-                        ?: auth.currentUser?.email
+                        ?: auth.currentUser?.email?.substringBefore("@")
                         ?: "Người dùng"
 
                 val email =
@@ -123,6 +178,7 @@ class ProfileActivity : AppCompatActivity() {
 
                 binding.nameTxt.text = username
                 binding.emailTxt.text = email
+
                 binding.usernameEdt.setText(username)
                 binding.phoneEdt.setText(phone)
                 binding.addressEdt.setText(address)
@@ -144,16 +200,25 @@ class ProfileActivity : AppCompatActivity() {
 
         if (username.isEmpty()) {
             binding.usernameEdt.error = "Nhập tên người dùng"
+            binding.usernameEdt.requestFocus()
             return
         }
 
         if (phone.isEmpty()) {
             binding.phoneEdt.error = "Nhập số điện thoại"
+            binding.phoneEdt.requestFocus()
             return
         }
 
         if (phone.length < 9 || phone.length > 11) {
             binding.phoneEdt.error = "Số điện thoại không hợp lệ"
+            binding.phoneEdt.requestFocus()
+            return
+        }
+
+        if (address.isEmpty()) {
+            binding.addressEdt.error = "Nhập địa chỉ giao hàng"
+            binding.addressEdt.requestFocus()
             return
         }
 
@@ -170,6 +235,8 @@ class ProfileActivity : AppCompatActivity() {
             .updateChildren(userMap)
             .addOnSuccessListener {
                 binding.nameTxt.text = username
+                binding.emailTxt.text = email
+
                 binding.editBox.visibility = View.GONE
                 isEditVisible = false
 
@@ -188,14 +255,29 @@ class ProfileActivity : AppCompatActivity() {
             }
     }
 
-    private fun sendResetPassword() {
+    private fun showResetPasswordDialog() {
         val email = auth.currentUser?.email
 
         if (email.isNullOrEmpty()) {
-            Toast.makeText(this, "Không tìm thấy email", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Không tìm thấy email",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
+        AlertDialog.Builder(this)
+            .setTitle("Đổi mật khẩu")
+            .setMessage("Bạn có muốn gửi email đổi mật khẩu đến:\n$email ?")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Gửi") { _, _ ->
+                sendResetPassword(email)
+            }
+            .show()
+    }
+
+    private fun sendResetPassword(email: String) {
         auth.sendPasswordResetEmail(email)
             .addOnSuccessListener {
                 Toast.makeText(
@@ -213,6 +295,22 @@ class ProfileActivity : AppCompatActivity() {
             }
     }
 
+    private fun showLogoutDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Đăng xuất")
+            .setMessage("Bạn có chắc muốn đăng xuất tài khoản này không?")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Đăng xuất") { _, _ ->
+                logout()
+            }
+            .show()
+    }
+
+    private fun logout() {
+        auth.signOut()
+        goToLogin()
+    }
+
     private fun goToLogin() {
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags =
@@ -220,5 +318,21 @@ class ProfileActivity : AppCompatActivity() {
 
         startActivity(intent)
         finish()
+    }
+
+    private fun openActivityIfExists(
+        className: String,
+        errorMessage: String
+    ) {
+        try {
+            val clazz = Class.forName(className)
+            startActivity(Intent(this, clazz))
+        } catch (_: Exception) {
+            Toast.makeText(
+                this,
+                errorMessage,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 }

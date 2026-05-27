@@ -13,7 +13,10 @@ import com.example.app_food.Model.ReviewModel
 import com.example.app_food.R
 import com.example.app_food.databinding.ActivityDetailBinding
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.*
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -32,6 +35,8 @@ class DetailActivity : AppCompatActivity() {
     private val reviewList = ArrayList<ReviewModel>()
     private lateinit var reviewAdapter: ReviewAdapter
 
+    private var reviewListener: ValueEventListener? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -41,27 +46,37 @@ class DetailActivity : AppCompatActivity() {
         food = intent.getSerializableExtra("food") as? FoodModel
 
         if (food == null) {
-            Toast.makeText(this, "Không tìm thấy thông tin món ăn", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Không tìm thấy thông tin món ăn",
+                Toast.LENGTH_SHORT
+            ).show()
+
             finish()
             return
         }
 
-        setupReview()
+        setupReviewRecycler()
         showFoodDetail()
-        setButtons()
+        setupButtonClick()
         setupFavorite()
 
-        food?.let {
-            loadReviews(it.Id)
+        food?.let { item ->
+            loadReviews(item.Id)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        food?.let {
-            loadReviews(it.Id)
-            checkFavorite(it)
+
+        food?.let { item ->
+            checkFavorite(item)
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeReviewListener()
     }
 
     private fun showFoodDetail() {
@@ -71,14 +86,15 @@ class DetailActivity : AppCompatActivity() {
         binding.priceTxt.text = formatVND(item.Price)
         binding.descriptionTxt.text = item.Description
         binding.timeTxt.text = "${item.TimeValue} phút"
-        binding.rateTxt.text = "${item.Star} đánh giá"
-        binding.ratingBar.rating = item.Star.toFloat()
 
         quantity = 1
         binding.numTxt.text = quantity.toString()
 
         totalPrice = item.Price * quantity
         binding.totalTxt.text = formatVND(totalPrice)
+
+        binding.ratingBar.rating = item.Star.toFloat()
+        binding.rateTxt.text = "Đang tải đánh giá..."
 
         val imageId = resources.getIdentifier(
             item.ImagePath,
@@ -93,20 +109,20 @@ class DetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun setButtons() {
+    private fun setupButtonClick() {
         binding.backBtn.setOnClickListener {
             finish()
         }
 
         binding.plusBtn.setOnClickListener {
             quantity++
-            updateTotal()
+            updateTotalPrice()
         }
 
         binding.minusBtn.setOnClickListener {
             if (quantity > 1) {
                 quantity--
-                updateTotal()
+                updateTotalPrice()
             }
         }
 
@@ -122,19 +138,29 @@ class DetailActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
 
-            startActivity(Intent(this, CartActivity::class.java))
+            startActivity(
+                Intent(
+                    this,
+                    CartActivity::class.java
+                )
+            )
         }
     }
 
     private fun setupFavorite() {
         val item = food ?: return
+
         checkFavorite(item)
 
         binding.favBtn.setOnClickListener {
             val uid = auth.currentUser?.uid
 
-            if (uid == null) {
-                Toast.makeText(this, "Bạn cần đăng nhập để dùng yêu thích", Toast.LENGTH_SHORT).show()
+            if (uid.isNullOrEmpty()) {
+                Toast.makeText(
+                    this,
+                    "Bạn cần đăng nhập để dùng yêu thích",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
 
@@ -147,20 +173,38 @@ class DetailActivity : AppCompatActivity() {
                     .addOnSuccessListener {
                         isFavorite = false
                         updateFavoriteIcon()
-                        Toast.makeText(this, "Đã bỏ khỏi yêu thích", Toast.LENGTH_SHORT).show()
+
+                        Toast.makeText(
+                            this,
+                            "Đã bỏ khỏi yêu thích",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Xóa yêu thích thất bại", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this,
+                            "Xóa yêu thích thất bại",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
             } else {
                 favRef.setValue(item)
                     .addOnSuccessListener {
                         isFavorite = true
                         updateFavoriteIcon()
-                        Toast.makeText(this, "Đã thêm vào yêu thích", Toast.LENGTH_SHORT).show()
+
+                        Toast.makeText(
+                            this,
+                            "Đã thêm vào yêu thích",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Thêm yêu thích thất bại", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this,
+                            "Thêm yêu thích thất bại",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
             }
         }
@@ -169,7 +213,7 @@ class DetailActivity : AppCompatActivity() {
     private fun checkFavorite(item: FoodModel) {
         val uid = auth.currentUser?.uid
 
-        if (uid == null) {
+        if (uid.isNullOrEmpty()) {
             isFavorite = false
             updateFavoriteIcon()
             return
@@ -183,78 +227,139 @@ class DetailActivity : AppCompatActivity() {
                 isFavorite = snapshot.exists()
                 updateFavoriteIcon()
             }
+            .addOnFailureListener {
+                isFavorite = false
+                updateFavoriteIcon()
+            }
     }
 
     private fun updateFavoriteIcon() {
-        // Đồng bộ hóa việc dùng chung ảnh ic_heart_white và thay đổi màu tint dựa vào trạng thái
+        binding.favBtn.setImageResource(R.drawable.ic_heart_white)
+
         if (isFavorite) {
-            binding.favBtn.setImageResource(R.drawable.ic_heart_white)
-            binding.favBtn.setColorFilter(Color.parseColor("#FF4D6D")) // Màu hồng/đỏ khi đã thích
+            binding.favBtn.setColorFilter(
+                Color.parseColor("#FF4D6D")
+            )
         } else {
-            binding.favBtn.setImageResource(R.drawable.ic_heart_white)
-            binding.favBtn.setColorFilter(Color.parseColor("#BBBBBB")) // Màu xám khi chưa thích
+            binding.favBtn.setColorFilter(
+                Color.parseColor("#BBBBBB")
+            )
         }
     }
 
-    private fun setupReview() {
+    private fun setupReviewRecycler() {
         reviewAdapter = ReviewAdapter(reviewList)
 
-        binding.reviewView.layoutManager = LinearLayoutManager(this)
+        binding.reviewView.layoutManager =
+            LinearLayoutManager(this)
+
         binding.reviewView.adapter = reviewAdapter
         binding.reviewView.isNestedScrollingEnabled = false
     }
 
     private fun loadReviews(foodId: Int) {
+        removeReviewListener()
+
+        reviewListener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                reviewList.clear()
+
+                var totalRating = 0.0
+
+                for (child in snapshot.children) {
+                    val review = parseReview(child)
+
+                    if (review.foodId == foodId) {
+                        reviewList.add(review)
+                        totalRating += review.rating.toDouble()
+                    }
+                }
+
+                reviewList.sortByDescending {
+                    it.createdAt
+                }
+
+                reviewAdapter.notifyDataSetChanged()
+                updateReviewSummary(totalRating)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(
+                    this@DetailActivity,
+                    "Lỗi tải đánh giá: ${error.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
         database.child("Feedbacks")
-            .orderByChild("foodId")
-            .equalTo(foodId.toDouble())
-            .addValueEventListener(object : ValueEventListener {
-
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    reviewList.clear()
-
-                    var totalRating = 0.0
-
-                    for (child in snapshot.children) {
-                        val item = child.getValue(ReviewModel::class.java)
-
-                        if (item != null) {
-                            reviewList.add(item)
-                            totalRating += item.rating
-                        }
-                    }
-
-                    reviewList.sortByDescending { it.createdAt }
-                    reviewAdapter.notifyDataSetChanged()
-
-                    if (reviewList.isEmpty()) {
-                        binding.reviewTitleTxt.text = "Chưa có đánh giá sản phẩm"
-                    } else {
-                        val avg = totalRating / reviewList.size
-
-                        binding.reviewTitleTxt.text =
-                            "Đánh giá sản phẩm (${reviewList.size})"
-
-                        binding.ratingBar.rating = avg.toFloat()
-                        binding.rateTxt.text =
-                            String.format(Locale.US, "%.1f đánh giá", avg)
-                    }
-                }
-
-                override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(
-                        this@DetailActivity,
-                        error.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
+            .addValueEventListener(reviewListener as ValueEventListener)
     }
 
-    private fun updateTotal() {
+    private fun removeReviewListener() {
+        reviewListener?.let { listener ->
+            database.child("Feedbacks")
+                .removeEventListener(listener)
+        }
+
+        reviewListener = null
+    }
+
+    private fun parseReview(snapshot: DataSnapshot): ReviewModel {
+        return ReviewModel(
+            feedbackId = snapshot.child("feedbackId").getString()
+                .ifBlank { snapshot.key ?: "" },
+
+            orderId = snapshot.child("orderId").getString(),
+
+            foodId = snapshot.child("foodId").getInt(),
+
+            foodName = snapshot.child("foodName").getString(),
+
+            imagePath = snapshot.child("imagePath").getString(),
+
+            userId = snapshot.child("userId").getString(),
+
+            userName = snapshot.child("userName").getString(),
+
+            userEmail = snapshot.child("userEmail").getString(),
+
+            rating = snapshot.child("rating").getInt(),
+
+            comment = snapshot.child("comment").getString(),
+
+            createdAt = snapshot.child("createdAt").getLong()
+        )
+    }
+
+    private fun updateReviewSummary(totalRating: Double) {
+        if (reviewList.isEmpty()) {
+            binding.reviewTitleTxt.text = "Đánh giá sản phẩm"
+            binding.rateTxt.text = "Chưa có đánh giá"
+            binding.ratingBar.rating = 0f
+            return
+        }
+
+        val average = totalRating / reviewList.size
+
+        binding.reviewTitleTxt.text =
+            "Đánh giá sản phẩm (${reviewList.size})"
+
+        binding.ratingBar.rating = average.toFloat()
+
+        binding.rateTxt.text = String.format(
+            Locale("vi", "VN"),
+            "%.1f sao • %d đánh giá",
+            average,
+            reviewList.size
+        )
+    }
+
+    private fun updateTotalPrice() {
         val item = food ?: return
 
         binding.numTxt.text = quantity.toString()
+
         totalPrice = item.Price * quantity
         binding.totalTxt.text = formatVND(totalPrice)
     }
@@ -263,5 +368,35 @@ class DetailActivity : AppCompatActivity() {
         return NumberFormat
             .getNumberInstance(Locale("vi", "VN"))
             .format(price) + "đ"
+    }
+
+    private fun DataSnapshot.getString(): String {
+        return getValue(String::class.java) ?: ""
+    }
+
+    private fun DataSnapshot.getInt(): Int {
+        val value = value
+
+        return when (value) {
+            is Int -> value
+            is Long -> value.toInt()
+            is Double -> value.toInt()
+            is Float -> value.toInt()
+            is String -> value.toIntOrNull() ?: 0
+            else -> 0
+        }
+    }
+
+    private fun DataSnapshot.getLong(): Long {
+        val value = value
+
+        return when (value) {
+            is Long -> value
+            is Int -> value.toLong()
+            is Double -> value.toLong()
+            is Float -> value.toLong()
+            is String -> value.toLongOrNull() ?: 0L
+            else -> 0L
+        }
     }
 }

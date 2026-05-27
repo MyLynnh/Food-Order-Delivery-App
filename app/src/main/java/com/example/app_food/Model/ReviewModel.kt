@@ -7,6 +7,8 @@ data class ReviewModel(
     var foodName: String = "",
     var imagePath: String = "",
     var userId: String = "",
+    var userName: String = "",
+    var userEmail: String = "",
     var rating: Int = 0,
     var comment: String = "",
     var createdAt: Long = 0L

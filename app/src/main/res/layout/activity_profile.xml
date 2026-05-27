@@ -1,179 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF8FA"
-    android:fillViewport="true">
+    android:background="#FAF8FA">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <!-- HEADER CÓ MŨI TÊN QUAY LẠI -->
+    <ImageView
+        android:id="@+id/backBtn"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="Quay lại"
+        android:focusable="true"
+        android:padding="10dp"
+        android:src="@drawable/arrow"
+        app:tint="#111111"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/titleTxt"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="18dp">
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="16dp"
+        android:text="Tài khoản của tôi"
+        android:textColor="#222222"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="@id/backBtn"
+        app:layout_constraintBottom_toBottomOf="@id/backBtn"
+        app:layout_constraintStart_toEndOf="@id/backBtn"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="Tài khoản của tôi"
-            android:textColor="#222222"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/avatarImg"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="18dp"
-            android:padding="3dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_person"
-            app:shapeAppearanceOverlay="@style/CircleImage"
-            app:strokeColor="#F05A9D"
-            app:strokeWidth="3dp"/>
-
-        <TextView
-            android:id="@+id/changeAvatarTxt"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="8dp"
-            android:text="Đổi ảnh đại diện"
-            android:textColor="#F05A9D"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/nameTxt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="Người dùng"
-            android:textColor="#222222"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/emailTxt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="email@gmail.com"
-            android:textColor="#999999"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/editProfileBtn"
-            android:layout_width="130dp"
-            android:layout_height="44dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#F05A9D"
-            android:text="Sửa hồ sơ"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+    <ScrollView
+        android:id="@+id/scrollView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="18dp"
+        app:layout_constraintTop_toBottomOf="@id/backBtn"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
-            android:id="@+id/editBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/profile_card_bg"
             android:orientation="vertical"
-            android:padding="16dp"
-            android:visibility="gone">
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="24dp">
 
-            <EditText
-                android:id="@+id/usernameEdt"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@drawable/edittext_background"
-                android:hint="Tên người dùng"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:singleLine="true" />
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/avatarImg"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="18dp"
+                android:padding="3dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_person"
+                app:shapeAppearanceOverlay="@style/CircleImage"
+                app:strokeColor="#F05A9D"
+                app:strokeWidth="3dp" />
 
-            <EditText
-                android:id="@+id/phoneEdt"
+            <TextView
+                android:id="@+id/changeAvatarTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="8dp"
+                android:text="Đổi ảnh đại diện"
+                android:textColor="#F05A9D"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/nameTxt"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/edittext_background"
-                android:hint="Số điện thoại"
-                android:inputType="phone"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:singleLine="true" />
+                android:gravity="center"
+                android:text="Người dùng"
+                android:textColor="#222222"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/addressEdt"
+            <TextView
+                android:id="@+id/emailTxt"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/edittext_background"
-                android:hint="Địa chỉ giao hàng"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:singleLine="true" />
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="email@gmail.com"
+                android:textColor="#999999"
+                android:textSize="14sp" />
 
             <Button
-                android:id="@+id/saveBtn"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:id="@+id/editProfileBtn"
+                android:layout_width="130dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
                 android:layout_marginTop="12dp"
-                android:backgroundTint="#F05A50"
-                android:text="Lưu thông tin"
+                android:backgroundTint="#F05A9D"
+                android:text="Sửa hồ sơ"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
+
+            <!-- KHUNG SỬA HỒ SƠ -->
+            <LinearLayout
+                android:id="@+id/editBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/profile_card_bg"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/usernameEdt"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/edittext_background"
+                    android:hint="Tên người dùng"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999" />
+
+                <EditText
+                    android:id="@+id/phoneEdt"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/edittext_background"
+                    android:hint="Số điện thoại"
+                    android:inputType="phone"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999" />
+
+                <EditText
+                    android:id="@+id/addressEdt"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/edittext_background"
+                    android:hint="Địa chỉ giao hàng"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999" />
+
+                <Button
+                    android:id="@+id/saveBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="12dp"
+                    android:backgroundTint="#F05A50"
+                    android:text="Lưu thông tin"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/orderHistoryBtn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="22dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="📦  Lịch sử đơn hàng"
+                android:textAllCaps="false"
+                android:textColor="#333333" />
+
+            <Button
+                android:id="@+id/favoriteBtn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="💗  Sản phẩm yêu thích"
+                android:textAllCaps="false"
+                android:textColor="#333333" />
+
+            <Button
+                android:id="@+id/changePasswordBtn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="🔐  Đổi mật khẩu qua email"
+                android:textAllCaps="false"
+                android:textColor="#333333" />
+
+            <Button
+                android:id="@+id/logoutBtn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:backgroundTint="#F15A50"
+                android:text="Đăng xuất"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+
         </LinearLayout>
+    </ScrollView>
 
-        <Button
-            android:id="@+id/orderHistoryBtn"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="22dp"
-            android:backgroundTint="#FFFFFF"
-            android:text="📦  Lịch sử đơn hàng"
-            android:textAllCaps="false"
-            android:textColor="#333333" />
-
-        <Button
-            android:id="@+id/favoriteBtn"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#FFFFFF"
-            android:text="💗  Sản phẩm yêu thích"
-            android:textAllCaps="false"
-            android:textColor="#333333" />
-
-        <Button
-            android:id="@+id/changePasswordBtn"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#FFFFFF"
-            android:text="🔐  Đổi mật khẩu qua email"
-            android:textAllCaps="false"
-            android:textColor="#333333" />
-
-        <Button
-            android:id="@+id/logoutBtn"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="#F15A50"
-            android:text="Đăng xuất"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
-
-    </LinearLayout>
-</ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
