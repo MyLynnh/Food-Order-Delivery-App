@@ -4,124 +4,153 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="120dp"
-    android:layout_marginStart="8dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="0dp"
     android:layout_marginTop="8dp"
-    android:layout_marginEnd="8dp"
+    android:layout_marginEnd="0dp"
     android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="18dp"
-    app:cardElevation="4dp">
+    app:cardElevation="4dp"
+    app:cardUseCompatPadding="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="10dp">
+        android:layout_height="wrap_content"
+        android:minHeight="120dp"
+        android:padding="12dp">
 
-        <!-- IMAGE -->
+        <!-- ẢNH SẢN PHẨM -->
         <ImageView
             android:id="@+id/pic"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
             android:scaleType="centerCrop"
+            android:src="@drawable/logo"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <!-- TITLE -->
+        <!-- NÚT XÓA -->
+        <ImageView
+            android:id="@+id/deleteCartBtn"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/cart_delete_button_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_delete"
+            app:tint="#D32F2F"
+            app:layout_constraintTop_toTopOf="@id/pic"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- TOTAL PRICE -->
-
+        <!-- TÊN SẢN PHẨM -->
         <TextView
             android:id="@+id/titleTxt"
-            android:layout_width="250dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="8dp"
-            android:text="Pizza Hawaii"
-            android:textColor="@color/black"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/feeEachItem"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintStart_toEndOf="@id/pic"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/totalEachItem"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
-            android:text="238.000đ"
-            android:textColor="#555555"
-            android:textSize="14sp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Burger Nấm Phô Mai"
+            android:textColor="#111111"
+            android:textSize="15sp"
+            android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@id/pic"
-            app:layout_constraintTop_toBottomOf="@id/titleTxt" />
+            app:layout_constraintEnd_toStartOf="@id/deleteCartBtn"
+            app:layout_constraintTop_toTopOf="@id/pic" />
 
-        <!-- ITEM PRICE -->
-
-        <!-- QUANTITY LAYOUT -->
+        <!-- GIÁ 1 SẢN PHẨM -->
         <TextView
             android:id="@+id/feeEachItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_marginBottom="8dp"
-            android:text="119.000đ"
-            android:textColor="#FF4B5C"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="@id/pic"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <LinearLayout
-            android:id="@+id/cartControlLayout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginBottom="4dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="@id/pic"
-            app:layout_constraintStart_toEndOf="@id/pic">
+            android:layout_marginTop="6dp"
+            android:text="105.000đ"
+            android:textColor="#777777"
+            android:textSize="13sp"
+            app:layout_constraintStart_toEndOf="@id/pic"
+            app:layout_constraintTop_toBottomOf="@id/titleTxt" />
 
-            <!-- MINUS -->
+        <!-- HÀNG SỐ LƯỢNG VÀ TỔNG TIỀN -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/bottomCartRow"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toEndOf="@id/pic"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/feeEachItem"
+            app:layout_constraintBottom_toBottomOf="@id/pic">
+
+            <!-- CỤM NÚT - 1 + -->
+            <LinearLayout
+                android:id="@+id/cartControlLayout"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent">
+
+                <TextView
+                    android:id="@+id/minusCartBtn"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/cart_quantity_button_bg"
+                    android:gravity="center"
+                    android:text="-"
+                    android:textColor="#FF6B00"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/numberitemTxt"
+                    android:layout_width="34dp"
+                    android:layout_height="30dp"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="#111111"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/plusCartBtn"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/cart_quantity_button_bg"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="#FF6B00"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- TỔNG TIỀN CỦA SẢN PHẨM -->
             <TextView
-                android:id="@+id/minusCartBtn"
-                android:layout_width="29dp"
-                android:layout_height="30dp"
-                android:background="@drawable/edittext_background"
-                android:gravity="center"
-                android:text="-"
-                android:textColor="#FF4B5C"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:id="@+id/totalEachItem"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="1"
+                android:text="105.000đ"
+                android:textColor="#FF6B00"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toEndOf="@id/cartControlLayout"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/cartControlLayout"
+                app:layout_constraintBottom_toBottomOf="@id/cartControlLayout" />
 
-            <!-- NUMBER -->
-            <TextView
-                android:id="@+id/numberitemTxt"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:gravity="center"
-                android:text="1"
-                android:textColor="@color/black"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <!-- PLUS -->
-            <TextView
-                android:id="@+id/plusCartBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/edittext_background"
-                android:gravity="center"
-                android:text="+"
-                android:textColor="#FF4B5C"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

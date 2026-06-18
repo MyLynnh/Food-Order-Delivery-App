@@ -2,39 +2,55 @@
 
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item
-        android:id="@+id/menu_home"
-        android:icon="@drawable/ic_home"
-        android:title="Trang chủ" />
+    <group
+        android:id="@+id/group_main"
+        android:checkableBehavior="single">
 
-    <item
-        android:id="@+id/menu_order"
-        android:icon="@drawable/ic_order"
-        android:title="Đơn hàng" />
+        <item
+            android:id="@+id/menu_home"
+            android:icon="@drawable/ic_home"
+            android:title="Trang chủ" />
 
-    <item
-        android:id="@+id/menu_favorite"
-        android:icon="@drawable/ic_heart"
-        android:title="Yêu thích" />
 
-    <item
-        android:id="@+id/menu_cart"
-        android:icon="@drawable/basket"
-        android:title="Giỏ hàng" />
 
-    <item
-        android:id="@+id/menu_profile"
-        android:icon="@drawable/ic_person"
-        android:title="Hồ sơ" />
+        <item
+            android:id="@+id/menu_cart"
+            android:icon="@drawable/basket"
+            android:title="Giỏ hàng" />
 
-    <item
-        android:id="@+id/menu_setting"
-        android:icon="@drawable/settings"
-        android:title="Cài đặt" />
+        <item
+            android:id="@+id/menu_order"
+            android:icon="@drawable/ic_order"
+            android:title="Đơn hàng của tôi" />
 
-    <item
-        android:id="@+id/menu_logout"
-        android:icon="@drawable/logout"
-        android:title="Đăng xuất" />
+        <item
+            android:id="@+id/menu_favorite"
+            android:icon="@drawable/ic_heart"
+            android:title="Món ăn yêu thích" />
+
+        <item
+            android:id="@+id/menu_profile"
+            android:icon="@drawable/ic_person"
+            android:title="Tài khoản cá nhân" />
+
+    </group>
+
+    <item android:title="Khác">
+
+        <menu>
+
+            <item
+                android:id="@+id/menu_change_password"
+                android:icon="@drawable/settings"
+                android:title="Đổi mật khẩu" />
+
+            <item
+                android:id="@+id/menu_logout"
+                android:icon="@drawable/logout"
+                android:title="Đăng xuất" />
+
+        </menu>
+
+    </item>
 
 </menu>

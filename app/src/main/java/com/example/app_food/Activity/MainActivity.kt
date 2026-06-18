@@ -2,6 +2,7 @@ package com.example.app_food.Activity
 
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,9 +11,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -90,35 +93,10 @@ class MainActivity : AppCompatActivity() {
             binding.drawerLayout.openDrawer(GravityCompat.START)
         }
 
-        binding.navigationView.setNavigationItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.menu_home -> resetSearch()
-
-                R.id.menu_order -> {
-                    startActivity(Intent(this, OrderHistoryActivity::class.java))
-                }
-
-                R.id.menu_favorite -> {
-                    startActivity(Intent(this, FavoriteActivity::class.java))
-                }
-
-                R.id.menu_cart -> {
-                    startActivity(Intent(this, CartActivity::class.java))
-                }
-
-                R.id.menu_profile -> {
-                    startActivity(Intent(this, ProfileActivity::class.java))
-                }
-
-                R.id.menu_logout -> logout()
-            }
-
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-            true
-        }
+        setupDrawerMenu()
 
         binding.logoutBtn.setOnClickListener {
-            logout()
+            showLogoutDialog()
         }
 
         binding.cartBtn.setOnClickListener {
@@ -157,7 +135,11 @@ class MainActivity : AppCompatActivity() {
             val keyword = binding.searchText.text.toString().trim()
 
             if (keyword.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập món cần tìm", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "Vui lòng nhập món cần tìm",
+                    Toast.LENGTH_SHORT
+                ).show()
             } else {
                 val intent = Intent(this, SearchFoodActivity::class.java)
                 intent.putExtra("keyword", keyword)
@@ -166,7 +148,64 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.orderNowBtn.setOnClickListener {
-            Toast.makeText(this, "Khuyến mãi hôm nay 🔥", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Khuyến mãi hôm nay 🔥",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun setupDrawerMenu() {
+        binding.navigationView.setCheckedItem(R.id.menu_home)
+
+        binding.navigationView.setNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+
+                R.id.menu_home -> {
+                    resetSearch()
+                    binding.navigationView.setCheckedItem(R.id.menu_home)
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    true
+                }
+
+                R.id.menu_order -> {
+                    startActivity(Intent(this, OrderHistoryActivity::class.java))
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    true
+                }
+
+                R.id.menu_favorite -> {
+                    startActivity(Intent(this, FavoriteActivity::class.java))
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    true
+                }
+
+                R.id.menu_cart -> {
+                    startActivity(Intent(this, CartActivity::class.java))
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    true
+                }
+
+                R.id.menu_profile -> {
+                    startActivity(Intent(this, ProfileActivity::class.java))
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    true
+                }
+
+
+
+                R.id.menu_logout -> {
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    showLogoutDialog()
+                    true
+                }
+
+                else -> {
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    false
+                }
+            }
         }
     }
 
@@ -176,7 +215,11 @@ class MainActivity : AppCompatActivity() {
             android.R.layout.simple_spinner_item,
             list
         ) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            override fun getView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup
+            ): View {
                 val view = super.getView(position, convertView, parent) as TextView
                 view.setTextColor(Color.parseColor("#000000"))
                 view.textSize = 13f
@@ -185,7 +228,11 @@ class MainActivity : AppCompatActivity() {
                 return view
             }
 
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+            override fun getDropDownView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup
+            ): View {
                 val view = super.getDropDownView(position, convertView, parent) as TextView
                 view.setTextColor(Color.BLACK)
                 view.textSize = 15f
@@ -215,55 +262,214 @@ class MainActivity : AppCompatActivity() {
 
         if (user == null) {
             binding.userNameTxt.text = "Người dùng"
+            updateDrawerHeader(
+                name = "Người dùng",
+                email = "Chào mừng bạn quay lại",
+                avatarUri = ""
+            )
             return
         }
 
-        database.child("Users").child(user.uid)
+        database.child("Users")
+            .child(user.uid)
             .addListenerForSingleValueEvent(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     val username = snapshot.child("username").value?.toString()
-                    val email = snapshot.child("email").value?.toString() ?: user.email
+                    val emailFromDb = snapshot.child("email").value?.toString()
+                    val avatarUri = snapshot.child("avatarUri").value?.toString() ?: ""
+
+                    val email = when {
+                        !emailFromDb.isNullOrEmpty() -> emailFromDb
+                        !user.email.isNullOrEmpty() -> user.email ?: ""
+                        else -> ""
+                    }
 
                     val displayName = when {
                         !username.isNullOrEmpty() -> username
-                        !email.isNullOrEmpty() -> email
+                        email.isNotEmpty() -> email.substringBefore("@")
                         else -> "Người dùng"
                     }
 
                     binding.userNameTxt.text = displayName
 
-                    try {
-                        val headerView = binding.navigationView.getHeaderView(0)
-                        val drawerNameTxt = headerView.findViewById<TextView>(R.id.userNameTxt)
-                        drawerNameTxt.text = displayName
-                    } catch (_: Exception) {
-                    }
+                    updateDrawerHeader(
+                        name = displayName,
+                        email = if (email.isNotEmpty()) email else "Chào mừng bạn quay lại",
+                        avatarUri = avatarUri
+                    )
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    binding.userNameTxt.text = user.email ?: "Người dùng"
+                    val email = user.email ?: ""
+                    val displayName =
+                        if (email.isNotEmpty()) email.substringBefore("@") else "Người dùng"
+
+                    binding.userNameTxt.text = displayName
+
+                    updateDrawerHeader(
+                        name = displayName,
+                        email = if (email.isNotEmpty()) email else "Chào mừng bạn quay lại",
+                        avatarUri = ""
+                    )
                 }
             })
     }
 
+    private fun updateDrawerHeader(
+        name: String,
+        email: String,
+        avatarUri: String
+    ) {
+        try {
+            val headerView = binding.navigationView.getHeaderView(0)
+
+            val nameTxt = findHeaderTextView(
+                headerView,
+                "navNameTxt",
+                "userNameTxt",
+                "drawerNameTxt"
+            )
+
+            val emailTxt = findHeaderTextView(
+                headerView,
+                "navEmailTxt",
+                "emailTxt",
+                "drawerEmailTxt"
+            )
+
+            val avatarImg = findHeaderImageView(
+                headerView,
+                "navAvatarImg",
+                "navLogoImg",
+                "avatarImg"
+            )
+
+            nameTxt?.text = name
+            emailTxt?.text = email
+
+            if (avatarImg != null) {
+                if (avatarUri.isNotEmpty()) {
+                    try {
+                        avatarImg.setImageURI(Uri.parse(avatarUri))
+                    } catch (_: Exception) {
+                        avatarImg.setImageResource(R.drawable.ic_person)
+                    }
+                } else {
+                    avatarImg.setImageResource(R.drawable.ic_person)
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun findHeaderTextView(
+        headerView: View,
+        vararg idNames: String
+    ): TextView? {
+        for (idName in idNames) {
+            val id = resources.getIdentifier(idName, "id", packageName)
+            if (id != 0) {
+                val view = headerView.findViewById<View>(id)
+                if (view is TextView) return view
+            }
+        }
+
+        return null
+    }
+
+    private fun findHeaderImageView(
+        headerView: View,
+        vararg idNames: String
+    ): ImageView? {
+        for (idName in idNames) {
+            val id = resources.getIdentifier(idName, "id", packageName)
+            if (id != 0) {
+                val view = headerView.findViewById<View>(id)
+                if (view is ImageView) return view
+            }
+        }
+
+        return null
+    }
+
+    private fun sendResetPasswordEmail() {
+        val email = auth.currentUser?.email
+
+        if (email.isNullOrEmpty()) {
+            Toast.makeText(
+                this,
+                "Không tìm thấy email tài khoản",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                Toast.makeText(
+                    this,
+                    "Đã gửi email đổi mật khẩu",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Gửi email thất bại",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+    }
+
+    private fun showLogoutDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Đăng xuất")
+            .setMessage("Bạn có chắc muốn đăng xuất không?")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Đăng xuất") { _, _ ->
+                logout()
+            }
+            .show()
+    }
+
     private fun logout() {
         auth.signOut()
-        Toast.makeText(this, "Đã đăng xuất", Toast.LENGTH_SHORT).show()
+
+        Toast.makeText(
+            this,
+            "Đã đăng xuất",
+            Toast.LENGTH_SHORT
+        ).show()
+
         goToLogin()
     }
 
     private fun goToLogin() {
         val intent = Intent(this, LoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
         startActivity(intent)
         finish()
     }
 
     private fun setupSearchRealtime() {
         binding.searchText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) {
+            }
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
                 filterFoodRealtime()
             }
 
@@ -295,7 +501,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.categoryView.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+            LinearLayoutManager(
+                this,
+                LinearLayoutManager.HORIZONTAL,
+                false
+            )
+
         binding.categoryView.adapter = categoryAdapter
 
         bestFoodAdapter = BestFoodAdapter(this, bestFoodList) {
@@ -303,7 +514,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.BestFoodView.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+            LinearLayoutManager(
+                this,
+                LinearLayoutManager.HORIZONTAL,
+                false
+            )
+
         binding.BestFoodView.adapter = bestFoodAdapter
     }
 
@@ -312,6 +528,7 @@ class MainActivity : AppCompatActivity() {
 
         database.child("Category")
             .addValueEventListener(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     categoryList.clear()
 
@@ -326,7 +543,11 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onCancelled(error: DatabaseError) {
                     binding.progressBar.visibility = View.GONE
-                    Toast.makeText(this@MainActivity, error.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        error.message,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             })
     }
@@ -334,6 +555,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadBestFoodFromFirebase() {
         database.child("Foods")
             .addValueEventListener(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     bestFoodList.clear()
                     allFoodList.clear()
@@ -355,7 +577,11 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(this@MainActivity, error.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        error.message,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             })
     }
@@ -363,6 +589,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadLocationFromFirebase() {
         database.child("Location")
             .addValueEventListener(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     locationList.clear()
 
@@ -379,12 +606,15 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    adapter.setDropDownViewResource(
+                        android.R.layout.simple_spinner_dropdown_item
+                    )
 
                     binding.locationSp.adapter = adapter
 
                     binding.locationSp.onItemSelectedListener =
                         object : AdapterView.OnItemSelectedListener {
+
                             override fun onItemSelected(
                                 parent: AdapterView<*>?,
                                 view: View?,
@@ -397,17 +627,20 @@ class MainActivity : AppCompatActivity() {
                                 filterFoodRealtime()
                             }
 
-                            override fun onNothingSelected(parent: AdapterView<*>?) {}
+                            override fun onNothingSelected(parent: AdapterView<*>?) {
+                            }
                         }
                 }
 
-                override fun onCancelled(error: DatabaseError) {}
+                override fun onCancelled(error: DatabaseError) {
+                }
             })
     }
 
     private fun loadPriceFromFirebase() {
         database.child("Price")
             .addValueEventListener(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     priceList.clear()
 
@@ -424,12 +657,15 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    adapter.setDropDownViewResource(
+                        android.R.layout.simple_spinner_dropdown_item
+                    )
 
                     binding.priceSp.adapter = adapter
 
                     binding.priceSp.onItemSelectedListener =
                         object : AdapterView.OnItemSelectedListener {
+
                             override fun onItemSelected(
                                 parent: AdapterView<*>?,
                                 view: View?,
@@ -442,22 +678,25 @@ class MainActivity : AppCompatActivity() {
                                 filterFoodRealtime()
                             }
 
-                            override fun onNothingSelected(parent: AdapterView<*>?) {}
+                            override fun onNothingSelected(parent: AdapterView<*>?) {
+                            }
                         }
                 }
 
-                override fun onCancelled(error: DatabaseError) {}
+                override fun onCancelled(error: DatabaseError) {
+                }
             })
     }
 
     private fun loadTimeFromFirebase() {
         database.child("Time")
             .addValueEventListener(object : ValueEventListener {
+
                 override fun onDataChange(snapshot: DataSnapshot) {
                     timeList.clear()
 
                     val spinnerList = ArrayList<String>()
-                    spinnerList.add("Tất cả giờ")
+                    spinnerList.add("Tất cả thời gian")
 
                     for (child in snapshot.children) {
                         val item = child.getValue(TimeModel::class.java)
@@ -469,12 +708,15 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val adapter = createSpinnerAdapter(spinnerList)
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    adapter.setDropDownViewResource(
+                        android.R.layout.simple_spinner_dropdown_item
+                    )
 
                     binding.timeSp.adapter = adapter
 
                     binding.timeSp.onItemSelectedListener =
                         object : AdapterView.OnItemSelectedListener {
+
                             override fun onItemSelected(
                                 parent: AdapterView<*>?,
                                 view: View?,
@@ -487,23 +729,34 @@ class MainActivity : AppCompatActivity() {
                                 filterFoodRealtime()
                             }
 
-                            override fun onNothingSelected(parent: AdapterView<*>?) {}
+                            override fun onNothingSelected(parent: AdapterView<*>?) {
+                            }
                         }
                 }
 
-                override fun onCancelled(error: DatabaseError) {}
+                override fun onCancelled(error: DatabaseError) {
+                }
             })
     }
 
     private fun filterFoodRealtime() {
-        val keyword = binding.searchText.text.toString().trim().lowercase()
+        val keyword =
+            binding.searchText.text.toString().trim().lowercase()
+
         val filteredList = ArrayList<FoodModel>()
 
         for (food in allFoodList) {
-            val matchName = keyword.isEmpty() || food.Title.lowercase().contains(keyword)
-            val matchLocation = selectedLocationId == 0 || food.LocationId == selectedLocationId
-            val matchPrice = selectedPriceId == 0 || food.PriceId == selectedPriceId
-            val matchTime = selectedTimeId == 0 || food.TimeId == selectedTimeId
+            val matchName =
+                keyword.isEmpty() || food.Title.lowercase().contains(keyword)
+
+            val matchLocation =
+                selectedLocationId == 0 || food.LocationId == selectedLocationId
+
+            val matchPrice =
+                selectedPriceId == 0 || food.PriceId == selectedPriceId
+
+            val matchTime =
+                selectedTimeId == 0 || food.TimeId == selectedTimeId
 
             if (matchName && matchLocation && matchPrice && matchTime) {
                 filteredList.add(food)
@@ -535,9 +788,17 @@ class MainActivity : AppCompatActivity() {
         selectedPriceId = 0
         selectedTimeId = 0
 
-        if (binding.locationSp.adapter != null) binding.locationSp.setSelection(0)
-        if (binding.priceSp.adapter != null) binding.priceSp.setSelection(0)
-        if (binding.timeSp.adapter != null) binding.timeSp.setSelection(0)
+        if (binding.locationSp.adapter != null) {
+            binding.locationSp.setSelection(0)
+        }
+
+        if (binding.priceSp.adapter != null) {
+            binding.priceSp.setSelection(0)
+        }
+
+        if (binding.timeSp.adapter != null) {
+            binding.timeSp.setSelection(0)
+        }
 
         showBestFood()
     }

@@ -5,76 +5,97 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5">
+    android:background="#FFFFFF">
 
-    <ImageView
-        android:id="@+id/backBtn"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:padding="10dp"
-        android:src="@drawable/arrow"
+    <!-- HEADER -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/headerBox"
+        android:layout_width="0dp"
+        android:layout_height="78dp"
+        android:background="#FFFFFF"
+        android:elevation="6dp"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
-
-    <FrameLayout
-        android:id="@+id/cartBox"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
-            android:id="@+id/cartBtn"
+            android:id="@+id/backBtn"
             android:layout_width="45dp"
             android:layout_height="45dp"
+            android:layout_marginStart="16dp"
+            android:background="@drawable/detail_circle_bg"
+            android:elevation="4dp"
             android:padding="10dp"
-            android:src="@drawable/basket" />
+            android:src="@drawable/arrow"
+            app:tint="#111111"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <FrameLayout
+            android:id="@+id/cartBox"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_marginEnd="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/backBtn"
+            app:layout_constraintBottom_toBottomOf="@id/backBtn">
+
+            <ImageView
+                android:id="@+id/cartBtn"
+                android:layout_width="45dp"
+                android:layout_height="45dp"
+                android:background="@drawable/detail_circle_bg"
+                android:padding="10dp"
+                android:src="@drawable/basket"
+                app:tint="#FF6B00" />
+
+            <TextView
+                android:id="@+id/cartCountTxt"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/cart_count_bg"
+                android:gravity="center"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+        </FrameLayout>
 
         <TextView
-            android:id="@+id/cartCountTxt"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="top|end"
-            android:background="#FF6B00"
+            android:id="@+id/titleTxt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="0"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:text="Danh sách món"
+            android:textColor="#111111"
+            android:textSize="22sp"
             android:textStyle="bold"
-            android:visibility="gone" />
-    </FrameLayout>
+            app:layout_constraintStart_toEndOf="@id/backBtn"
+            app:layout_constraintEnd_toStartOf="@id/cartBox"
+            app:layout_constraintTop_toTopOf="@id/backBtn"
+            app:layout_constraintBottom_toBottomOf="@id/backBtn" />
 
-    <TextView
-        android:id="@+id/titleTxt"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Danh sách món"
-        android:textColor="#000000"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        app:layout_constraintStart_toEndOf="@id/backBtn"
-        app:layout_constraintEnd_toStartOf="@id/cartBox"
-        app:layout_constraintTop_toTopOf="@id/backBtn"
-        app:layout_constraintBottom_toBottomOf="@id/backBtn"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- SEARCH BOX -->
     <LinearLayout
         android:id="@+id/searchBox"
         android:layout_width="0dp"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:background="@drawable/edittext_background"
+        android:background="@drawable/list_food_search_bg"
+        android:elevation="3dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        app:layout_constraintTop_toBottomOf="@id/backBtn"
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp"
+        app:layout_constraintTop_toBottomOf="@id/headerBox"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -86,26 +107,34 @@
             android:background="@android:color/transparent"
             android:hint="Nhập tên món cần tìm..."
             android:singleLine="true"
-            android:textColor="#000000"
-            android:textColorHint="#888888"
+            android:textColor="#111111"
+            android:textColorHint="#999999"
             android:textSize="15sp" />
 
         <ImageView
             android:id="@+id/searchBtn"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:padding="6dp"
-            android:src="@drawable/search_icon" />
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/search_button_bg"
+            android:padding="8dp"
+            android:src="@drawable/search_icon"
+            app:tint="#FFFFFF" />
+
     </LinearLayout>
 
+    <!-- LIST FOOD -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/foodListView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="8dp"
+        android:layout_marginTop="10dp"
+        android:clipToPadding="false"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="16dp"
         app:layout_constraintTop_toBottomOf="@id/searchBox"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -85,7 +85,6 @@ class LoginActivity : AppCompatActivity() {
                 .addOnCompleteListener { task ->
 
                     if (task.isSuccessful) {
-
                         if (rememberCheck.isChecked) {
                             shared.edit()
                                 .putString("email", email)
@@ -178,6 +177,7 @@ class LoginActivity : AppCompatActivity() {
                 intent.flags =
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TASK
+
                 startActivity(intent)
                 finish()
             }

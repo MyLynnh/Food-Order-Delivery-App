@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.app_food.R
 import com.example.app_food.databinding.ActivityProfileBinding
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -21,19 +22,12 @@ class ProfileActivity : AppCompatActivity() {
 
     private var uid = ""
     private var isEditVisible = false
-    private var avatarUri: Uri? = null
+    private var avatarUriString = ""
 
     private val pickImage =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                avatarUri = uri
-                binding.avatarImg.setImageURI(uri)
-
-                Toast.makeText(
-                    this,
-                    "Đã chọn ảnh đại diện",
-                    Toast.LENGTH_SHORT
-                ).show()
+                saveAvatar(uri)
             }
         }
 
@@ -58,8 +52,15 @@ class ProfileActivity : AppCompatActivity() {
         setListeners()
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        if (uid.isNotEmpty()) {
+            loadUserInfo()
+        }
+    }
+
     private fun setupBackButton() {
-        // Đẩy nút mũi tên lên trên để không bị ScrollView che click
         binding.backBtn.bringToFront()
         binding.backBtn.elevation = 30f
 
@@ -69,20 +70,17 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun handleBackAction() {
-        // Nếu đang mở form sửa hồ sơ thì bấm mũi tên sẽ đóng form trước
         if (binding.editBox.visibility == View.VISIBLE) {
             binding.editBox.visibility = View.GONE
             isEditVisible = false
             return
         }
 
-        // Nếu ProfileActivity được mở từ màn hình khác thì quay lại màn hình trước
         if (!isTaskRoot) {
             finish()
             return
         }
 
-        // Nếu đây là màn hình đầu tiên trong task thì mở lại MainActivity nếu có
         openMainActivityOrFinish()
     }
 
@@ -109,22 +107,18 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun setListeners() {
         binding.avatarImg.setOnClickListener {
-            pickImage.launch("image/*")
+            openImagePicker()
         }
 
         binding.changeAvatarTxt.setOnClickListener {
-            pickImage.launch("image/*")
+            openImagePicker()
         }
 
         binding.editProfileBtn.setOnClickListener {
             isEditVisible = !isEditVisible
 
             binding.editBox.visibility =
-                if (isEditVisible) {
-                    View.VISIBLE
-                } else {
-                    View.GONE
-                }
+                if (isEditVisible) View.VISIBLE else View.GONE
         }
 
         binding.saveBtn.setOnClickListener {
@@ -154,20 +148,74 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
+    private fun openImagePicker() {
+        pickImage.launch(arrayOf("image/*"))
+    }
+
+    private fun saveAvatar(uri: Uri) {
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (_: Exception) {
+        }
+
+        avatarUriString = uri.toString()
+        binding.avatarImg.setImageURI(uri)
+
+        database.child("Users")
+            .child(uid)
+            .child("avatarUri")
+            .setValue(avatarUriString)
+            .addOnSuccessListener {
+                Toast.makeText(
+                    this,
+                    "Đã lưu ảnh đại diện",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Lưu ảnh đại diện thất bại",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+    }
+
+    private fun loadAvatar(uriString: String) {
+        avatarUriString = uriString
+
+        if (uriString.isEmpty()) {
+            binding.avatarImg.setImageResource(R.drawable.ic_person)
+            return
+        }
+
+        try {
+            val uri = Uri.parse(uriString)
+            binding.avatarImg.setImageURI(uri)
+        } catch (_: Exception) {
+            binding.avatarImg.setImageResource(R.drawable.ic_person)
+        }
+    }
+
     private fun loadUserInfo() {
         database.child("Users")
             .child(uid)
             .get()
             .addOnSuccessListener { snapshot ->
 
+                val currentUser = auth.currentUser
+
                 val username =
                     snapshot.child("username").value?.toString()
-                        ?: auth.currentUser?.email?.substringBefore("@")
+                        ?: currentUser?.email?.substringBefore("@")
                         ?: "Người dùng"
 
                 val email =
                     snapshot.child("email").value?.toString()
-                        ?: auth.currentUser?.email
+                        ?: currentUser?.email
                         ?: "Chưa có email"
 
                 val phone =
@@ -176,12 +224,17 @@ class ProfileActivity : AppCompatActivity() {
                 val address =
                     snapshot.child("address").value?.toString() ?: ""
 
+                val savedAvatarUri =
+                    snapshot.child("avatarUri").value?.toString() ?: ""
+
                 binding.nameTxt.text = username
                 binding.emailTxt.text = email
 
                 binding.usernameEdt.setText(username)
                 binding.phoneEdt.setText(phone)
                 binding.addressEdt.setText(address)
+
+                loadAvatar(savedAvatarUri)
             }
             .addOnFailureListener {
                 Toast.makeText(
@@ -229,6 +282,10 @@ class ProfileActivity : AppCompatActivity() {
             "phone" to phone,
             "address" to address
         )
+
+        if (avatarUriString.isNotEmpty()) {
+            userMap["avatarUri"] = avatarUriString
+        }
 
         database.child("Users")
             .child(uid)

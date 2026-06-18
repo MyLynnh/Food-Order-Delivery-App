@@ -36,7 +36,7 @@ class SignupActivity : AppCompatActivity() {
             val phone = phoneEdt.text.toString().trim()
             val email = emailEdt.text.toString().trim()
             val password = passEdt.text.toString().trim()
-            val confirm = confirmEdt.text.toString().trim()
+            val confirmPassword = confirmEdt.text.toString().trim()
 
             if (username.isEmpty()) {
                 usernameEdt.error = "Vui lòng nhập tên người dùng"
@@ -44,8 +44,20 @@ class SignupActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (username.length < 2) {
+                usernameEdt.error = "Tên người dùng quá ngắn"
+                usernameEdt.requestFocus()
+                return@setOnClickListener
+            }
+
             if (phone.isEmpty()) {
                 phoneEdt.error = "Vui lòng nhập số điện thoại"
+                phoneEdt.requestFocus()
+                return@setOnClickListener
+            }
+
+            if (!phone.all { it.isDigit() }) {
+                phoneEdt.error = "Số điện thoại chỉ được nhập số"
                 phoneEdt.requestFocus()
                 return@setOnClickListener
             }
@@ -68,13 +80,25 @@ class SignupActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (password.isEmpty()) {
+                passEdt.error = "Vui lòng nhập mật khẩu"
+                passEdt.requestFocus()
+                return@setOnClickListener
+            }
+
             if (password.length < 6) {
                 passEdt.error = "Mật khẩu phải có ít nhất 6 ký tự"
                 passEdt.requestFocus()
                 return@setOnClickListener
             }
 
-            if (password != confirm) {
+            if (confirmPassword.isEmpty()) {
+                confirmEdt.error = "Vui lòng xác nhận mật khẩu"
+                confirmEdt.requestFocus()
+                return@setOnClickListener
+            }
+
+            if (password != confirmPassword) {
                 confirmEdt.error = "Mật khẩu xác nhận không khớp"
                 confirmEdt.requestFocus()
                 return@setOnClickListener
@@ -83,68 +107,122 @@ class SignupActivity : AppCompatActivity() {
             signupBtn.isEnabled = false
             signupBtn.text = "Đang đăng ký..."
 
-            auth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener { task ->
-
-                    if (task.isSuccessful) {
-                        val uid = auth.currentUser?.uid ?: ""
-
-                        val userMap = hashMapOf(
-                            "uid" to uid,
-                            "username" to username,
-                            "phone" to phone,
-                            "email" to email,
-                            "address" to ""
-                        )
-
-                        database.child("Users").child(uid)
-                            .setValue(userMap)
-                            .addOnSuccessListener {
-                                signupBtn.isEnabled = true
-                                signupBtn.text = "ĐĂNG KÝ"
-
-                                Toast.makeText(
-                                    this,
-                                    "Đăng ký thành công, vui lòng đăng nhập",
-                                    Toast.LENGTH_LONG
-                                ).show()
-
-                                auth.signOut()
-
-                                val intent = Intent(this, LoginActivity::class.java)
-                                intent.flags =
-                                    Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                startActivity(intent)
-                                finish()
-                            }
-                            .addOnFailureListener {
-                                signupBtn.isEnabled = true
-                                signupBtn.text = "ĐĂNG KÝ"
-
-                                Toast.makeText(
-                                    this,
-                                    "Lỗi lưu thông tin người dùng",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-
-                    } else {
-                        signupBtn.isEnabled = true
-                        signupBtn.text = "ĐĂNG KÝ"
-
-                        Toast.makeText(
-                            this,
-                            "Đăng ký thất bại: ${task.exception?.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+            registerUser(
+                username = username,
+                phone = phone,
+                email = email,
+                password = password,
+                signupBtn = signupBtn
+            )
         }
 
         txtLogin.setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }
+    }
+
+    private fun registerUser(
+        username: String,
+        phone: String,
+        email: String,
+        password: String,
+        signupBtn: AppCompatButton
+    ) {
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnCompleteListener { task ->
+
+                if (task.isSuccessful) {
+                    val currentUser = auth.currentUser
+
+                    if (currentUser == null) {
+                        signupBtn.isEnabled = true
+                        signupBtn.text = "ĐĂNG KÝ"
+
+                        Toast.makeText(
+                            this,
+                            "Không lấy được thông tin tài khoản",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@addOnCompleteListener
+                    }
+
+                    val uid = currentUser.uid
+
+                    saveUserToDatabase(
+                        uid = uid,
+                        username = username,
+                        phone = phone,
+                        email = email,
+                        signupBtn = signupBtn
+                    )
+
+                } else {
+                    signupBtn.isEnabled = true
+                    signupBtn.text = "ĐĂNG KÝ"
+
+                    Toast.makeText(
+                        this,
+                        "Đăng ký thất bại: ${task.exception?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+    }
+
+    private fun saveUserToDatabase(
+        uid: String,
+        username: String,
+        phone: String,
+        email: String,
+        signupBtn: AppCompatButton
+    ) {
+        val userMap = hashMapOf<String, Any>(
+            "uid" to uid,
+            "username" to username,
+            "name" to username,
+            "email" to email,
+            "phone" to phone,
+            "address" to "",
+            "avatarUri" to "",
+            "role" to "user",
+            "id_role" to 0,
+            "status" to "active",
+            "createdAt" to System.currentTimeMillis()
+        )
+
+        database.child("Users")
+            .child(uid)
+            .setValue(userMap)
+            .addOnSuccessListener {
+                signupBtn.isEnabled = true
+                signupBtn.text = "ĐĂNG KÝ"
+
+                Toast.makeText(
+                    this,
+                    "Đăng ký thành công, vui lòng đăng nhập",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                auth.signOut()
+
+                val intent = Intent(this, LoginActivity::class.java)
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+                startActivity(intent)
+                finish()
+            }
+            .addOnFailureListener {
+                signupBtn.isEnabled = true
+                signupBtn.text = "ĐĂNG KÝ"
+
+                Toast.makeText(
+                    this,
+                    "Lỗi lưu thông tin người dùng",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
     }
 }

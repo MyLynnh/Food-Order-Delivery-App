@@ -525,14 +525,20 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.google.android.material.navigation.NavigationView
+
         android:id="@+id/navigationView"
-        android:layout_width="285dp"
+        android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:background="#FFFFFF"
         app:headerLayout="@layout/nav_header"
-        app:itemIconTint="#A67B5B"
-        app:itemTextColor="#A67B5B"
+        app:itemBackground="@drawable/drawer_item_bg"
+        app:itemHorizontalPadding="22dp"
+        app:itemIconPadding="18dp"
+        app:itemIconSize="22dp"
+        app:itemIconTint="#FF6B00"
+        app:itemTextColor="#333333"
+        app:itemTextAppearance="@style/DrawerMenuText"
         app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

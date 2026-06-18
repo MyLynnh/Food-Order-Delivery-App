@@ -3,6 +3,7 @@ package com.example.app_food.Adapter
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.example.app_food.Helper.ManagmentCart
 import com.example.app_food.Model.FoodModel
@@ -44,7 +45,12 @@ class CartAdapter(
         holder.binding.numberitemTxt.text = item.numberInCart.toString()
         holder.binding.totalEachItem.text = formatVND(item.Price * item.numberInCart)
 
-        val imageId = context.resources.getIdentifier(item.ImagePath, "drawable", context.packageName)
+        val imageId = context.resources.getIdentifier(
+            item.ImagePath,
+            "drawable",
+            context.packageName
+        )
+
         if (imageId != 0) {
             holder.binding.pic.setImageResource(imageId)
         } else {
@@ -52,15 +58,44 @@ class CartAdapter(
         }
 
         holder.binding.plusCartBtn.setOnClickListener {
-            ManagmentCart.plusItem(position)
-            notifyDataSetChanged()
-            changeNumberItemsListener.invoke()
+            val currentPosition = holder.bindingAdapterPosition
+
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                ManagmentCart.plusItem(currentPosition)
+                notifyDataSetChanged()
+                changeNumberItemsListener.invoke()
+            }
         }
 
         holder.binding.minusCartBtn.setOnClickListener {
-            ManagmentCart.minusItem(position)
-            notifyDataSetChanged()
-            changeNumberItemsListener.invoke()
+            val currentPosition = holder.bindingAdapterPosition
+
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                ManagmentCart.minusItem(currentPosition)
+                notifyDataSetChanged()
+                changeNumberItemsListener.invoke()
+            }
+        }
+
+        holder.binding.deleteCartBtn.setOnClickListener {
+            val currentPosition = holder.bindingAdapterPosition
+
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                val removedItem = items[currentPosition]
+
+                items.removeAt(currentPosition)
+
+                notifyItemRemoved(currentPosition)
+                notifyItemRangeChanged(currentPosition, items.size)
+
+                changeNumberItemsListener.invoke()
+
+                Toast.makeText(
+                    holder.itemView.context,
+                    "Đã xóa ${removedItem.Title} khỏi giỏ hàng",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 }
