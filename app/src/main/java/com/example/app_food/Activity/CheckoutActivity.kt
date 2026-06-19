@@ -99,7 +99,9 @@ class CheckoutActivity : AppCompatActivity() {
             .addOnSuccessListener { snapshot ->
 
                 customerName =
-                    snapshot.child("username").value?.toString() ?: ""
+                    snapshot.child("username").value?.toString()
+                        ?: snapshot.child("name").value?.toString()
+                                ?: ""
 
                 customerPhone =
                     snapshot.child("phone").value?.toString() ?: ""
@@ -108,7 +110,7 @@ class CheckoutActivity : AppCompatActivity() {
                     snapshot.child("address").value?.toString() ?: ""
 
                 if (customerName.isEmpty()) {
-                    customerName = user.email ?: "Người dùng"
+                    customerName = user.email?.substringBefore("@") ?: "Người dùng"
                 }
 
                 binding.customerNameTxt.text = customerName
@@ -222,6 +224,7 @@ class CheckoutActivity : AppCompatActivity() {
                 ?: System.currentTimeMillis().toString()
 
         val uid = auth.currentUser?.uid ?: ""
+        val now = System.currentTimeMillis()
 
         val order = OrderModel(
             OrderId = orderId,
@@ -232,7 +235,12 @@ class CheckoutActivity : AppCompatActivity() {
             PaymentMethod = paymentMethod,
             Total = total,
             Status = "Chờ duyệt",
-            CreatedAt = System.currentTimeMillis(),
+            CreatedAt = now,
+            UpdatedAt = now,
+            ConfirmedAt = 0L,
+            ShippingAt = 0L,
+            CompletedAt = 0L,
+            CancelledAt = 0L,
             Items = ArrayList(ManagmentCart.getListCart())
         )
 

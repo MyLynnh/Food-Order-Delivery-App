@@ -12,6 +12,8 @@ import com.example.app_food.Model.OrderModel
 import com.example.app_food.databinding.ViewholderOrderBinding
 import com.google.firebase.database.FirebaseDatabase
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class OrderAdapter(
@@ -30,6 +32,7 @@ class OrderAdapter(
             parent,
             false
         )
+
         return ViewHolder(binding)
     }
 
@@ -37,35 +40,55 @@ class OrderAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
+        val status = item.Status.ifEmpty { "Chờ duyệt" }
 
-        holder.binding.orderIdTxt.text = "Mã đơn: #${item.OrderId.takeLast(6)}"
-        holder.binding.customerTxt.text = "Khách hàng: ${item.CustomerName}"
-        holder.binding.phoneTxt.text = "SĐT: ${item.Phone}"
-        holder.binding.addressTxt.text = "Địa chỉ: ${item.Address}"
-        holder.binding.paymentTxt.text = "Thanh toán: ${item.PaymentMethod}"
-        holder.binding.totalTxt.text = "Tổng tiền: ${formatVND(item.Total)}"
-        holder.binding.statusTxt.text = item.Status
+        holder.binding.orderIdTxt.text =
+            if (item.OrderId.isNotEmpty()) {
+                "Mã đơn: #${item.OrderId.takeLast(6).uppercase()}"
+            } else {
+                "Mã đơn: Chưa có"
+            }
 
-        setStatusColor(holder, item.Status)
-        setupAdminButtons(holder, item)
+        holder.binding.orderDateTxt.text = formatOrderDate(item.CreatedAt)
+
+        holder.binding.customerTxt.text =
+            "Khách hàng: ${item.CustomerName.ifEmpty { "Chưa có tên" }}"
+
+        holder.binding.phoneTxt.text =
+            "SĐT: ${item.Phone.ifEmpty { "Chưa cập nhật" }}"
+
+        holder.binding.addressTxt.text =
+            "Địa chỉ: ${item.Address.ifEmpty { "Chưa cập nhật" }}"
+
+        holder.binding.paymentTxt.text =
+            "Thanh toán: ${item.PaymentMethod.ifEmpty { "Chưa chọn" }}"
+
+        holder.binding.totalTxt.text =
+            "Tổng tiền: ${formatVND(item.Total)}"
+
+        holder.binding.statusTxt.text = status
+
+        setStatusColor(holder, status)
+        setupAdminButtons(holder, item, status)
 
         holder.itemView.setOnClickListener {
             val intent = Intent(holder.itemView.context, OrderDetailActivity::class.java)
             intent.putExtra("orderId", item.OrderId)
-            intent.putExtra("customerName", item.CustomerName)
-            intent.putExtra("phone", item.Phone)
-            intent.putExtra("address", item.Address)
-            intent.putExtra("paymentMethod", item.PaymentMethod)
-            intent.putExtra("status", item.Status)
-            intent.putExtra("total", item.Total)
-            intent.putExtra("items", item.Items)
             holder.itemView.context.startActivity(intent)
         }
     }
 
-    private fun setupAdminButtons(holder: ViewHolder, item: OrderModel) {
+    private fun setupAdminButtons(
+        holder: ViewHolder,
+        item: OrderModel,
+        status: String
+    ) {
         holder.binding.adminActionBox.visibility =
-            if (isAdmin) View.VISIBLE else View.GONE
+            if (isAdmin) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
 
         holder.binding.confirmOrderBtn.visibility = View.GONE
         holder.binding.shipOrderBtn.visibility = View.GONE
@@ -74,8 +97,8 @@ class OrderAdapter(
 
         if (!isAdmin) return
 
-        when (item.Status) {
-            "Chờ duyệt" -> {
+        when (status) {
+            "Chờ duyệt", "Đã đặt hàng" -> {
                 holder.binding.confirmOrderBtn.visibility = View.VISIBLE
                 holder.binding.cancelOrderBtn.visibility = View.VISIBLE
                 holder.binding.confirmOrderBtn.text = "Xác nhận"
@@ -86,6 +109,7 @@ class OrderAdapter(
                 holder.binding.shipOrderBtn.visibility = View.VISIBLE
                 holder.binding.cancelOrderBtn.visibility = View.VISIBLE
                 holder.binding.shipOrderBtn.text = "Giao"
+                holder.binding.cancelOrderBtn.text = "Hủy"
             }
 
             "Đang giao" -> {
@@ -115,33 +139,83 @@ class OrderAdapter(
         }
     }
 
-    private fun updateStatus(holder: ViewHolder, item: OrderModel, status: String) {
+    private fun updateStatus(
+        holder: ViewHolder,
+        item: OrderModel,
+        newStatus: String
+    ) {
         if (item.OrderId.isEmpty()) {
-            Toast.makeText(holder.itemView.context, "Không tìm thấy mã đơn", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                holder.itemView.context,
+                "Không tìm thấy mã đơn",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
+        val now = System.currentTimeMillis()
+
         val updates = hashMapOf<String, Any>(
-            "Status" to status,
-            "status" to status
+            "Status" to newStatus,
+            "UpdatedAt" to now
         )
+
+        when (newStatus) {
+            "Đã xác nhận" -> {
+                updates["ConfirmedAt"] = now
+            }
+
+            "Đang giao" -> {
+                updates["ShippingAt"] = now
+            }
+
+            "Hoàn thành" -> {
+                updates["CompletedAt"] = now
+            }
+
+            "Đã hủy" -> {
+                updates["CancelledAt"] = now
+            }
+        }
 
         database.child("Orders")
             .child(item.OrderId)
             .updateChildren(updates)
             .addOnSuccessListener {
-                item.Status = status
-                notifyItemChanged(holder.adapterPosition)
-                Toast.makeText(holder.itemView.context, "Đã cập nhật trạng thái", Toast.LENGTH_SHORT).show()
+                item.Status = newStatus
+                item.UpdatedAt = now
+
+                when (newStatus) {
+                    "Đã xác nhận" -> item.ConfirmedAt = now
+                    "Đang giao" -> item.ShippingAt = now
+                    "Hoàn thành" -> item.CompletedAt = now
+                    "Đã hủy" -> item.CancelledAt = now
+                }
+
+                val currentPosition = holder.bindingAdapterPosition
+
+                if (currentPosition != RecyclerView.NO_POSITION) {
+                    notifyItemChanged(currentPosition)
+                }
+
+                Toast.makeText(
+                    holder.itemView.context,
+                    "Đã cập nhật trạng thái đơn hàng",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             .addOnFailureListener {
-                Toast.makeText(holder.itemView.context, "Cập nhật thất bại", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    holder.itemView.context,
+                    "Cập nhật thất bại",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
     }
 
     private fun setStatusColor(holder: ViewHolder, status: String) {
         val color = when (status) {
-            "Chờ duyệt" -> "#FF9800"
+            "Chờ duyệt", "Đã đặt hàng" -> "#FF9800"
             "Đã xác nhận" -> "#2196F3"
             "Đang giao" -> "#7E57C2"
             "Hoàn thành", "Đã nhận" -> "#4CAF50"
@@ -153,6 +227,21 @@ class OrderAdapter(
     }
 
     private fun formatVND(price: Double): String {
-        return NumberFormat.getNumberInstance(Locale("vi", "VN")).format(price) + "đ"
+        return NumberFormat
+            .getNumberInstance(Locale("vi", "VN"))
+            .format(price) + "đ"
+    }
+
+    private fun formatOrderDate(time: Long): String {
+        if (time <= 0L) {
+            return "Đặt lúc: Chưa có thời gian"
+        }
+
+        val formatter = SimpleDateFormat(
+            "HH:mm - dd/MM/yyyy",
+            Locale("vi", "VN")
+        )
+
+        return "Đặt lúc: ${formatter.format(Date(time))}"
     }
 }

@@ -27,27 +27,52 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Mã đơn"
                 android:textColor="#111111"
                 android:textSize="15sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/statusTxt"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Đang chờ"
+                android:layout_height="32dp"
+                android:background="@drawable/order_status_bg"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Chờ duyệt"
                 android:textColor="#FF6B00"
-                android:textStyle="bold"/>
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/orderDateTxt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text=""
+            android:textColor="#777777"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="#EEEEEE" />
 
         <TextView
             android:id="@+id/customerTxt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:text="Khách hàng"
-            android:textColor="#555555"/>
+            android:textColor="#555555"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/phoneTxt"
@@ -55,7 +80,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="SĐT"
-            android:textColor="#555555"/>
+            android:textColor="#555555"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/addressTxt"
@@ -63,7 +89,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Địa chỉ"
-            android:textColor="#555555"/>
+            android:textColor="#555555"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/paymentTxt"
@@ -71,7 +98,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Thanh toán"
-            android:textColor="#777777"/>
+            android:textColor="#777777"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/totalTxt"
@@ -81,7 +109,7 @@
             android:text="120.000đ"
             android:textColor="#FF6B00"
             android:textSize="20sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
         <HorizontalScrollView
             android:id="@+id/adminActionBox"
@@ -95,44 +123,48 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/confirmOrderBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
-                    android:backgroundTint="#FF9800"
+                    android:background="@drawable/order_confirm_btn_bg"
+                    app:backgroundTint="@null"
                     android:text="Xác nhận"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"/>
+                    android:textColor="#FFFFFF" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/shipOrderBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="#2196F3"
+                    android:background="@drawable/order_ship_btn_bg"
+                    app:backgroundTint="@null"
                     android:text="Đang giao"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"/>
+                    android:textColor="#FFFFFF" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/doneOrderBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="#4CAF50"
+                    android:background="@drawable/order_done_btn_bg"
+                    app:backgroundTint="@null"
                     android:text="Đã nhận"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"/>
+                    android:textColor="#FFFFFF" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/cancelOrderBtn"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="#F44336"
+                    android:background="@drawable/order_cancel_btn_bg"
+                    app:backgroundTint="@null"
                     android:text="Hủy đơn"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"/>
+                    android:textColor="#FFFFFF" />
 
             </LinearLayout>
 
